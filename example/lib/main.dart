@@ -23,7 +23,10 @@ class MySampleState extends State<MySample> {
   bool useBackgroundImage = false;
   bool useFloatingAnimation = true;
   final OutlineInputBorder border = OutlineInputBorder(
-    borderSide: BorderSide(color: Colors.grey.withOpacity(0.7), width: 2.0),
+    borderSide: BorderSide(
+      color: Colors.grey.withValues(alpha: 0.7),
+      width: 2.0,
+    ),
   );
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -44,7 +47,7 @@ class MySampleState extends State<MySample> {
         colorScheme: ColorScheme.fromSeed(
           brightness: Brightness.light,
           seedColor: Colors.white,
-          background: Colors.black,
+          surface: Colors.black,
           // Defines colors like cursor color of the text fields.
           primary: Colors.black,
         ),
@@ -64,7 +67,7 @@ class MySampleState extends State<MySample> {
         colorScheme: ColorScheme.fromSeed(
           brightness: Brightness.dark,
           seedColor: Colors.black,
-          background: Colors.white,
+          surface: Colors.white,
           // Defines colors like cursor color of the text fields.
           primary: Colors.white,
         ),
@@ -187,7 +190,7 @@ class MySampleState extends State<MySample> {
                                   Switch(
                                     value: useGlassMorphism,
                                     inactiveTrackColor: Colors.grey,
-                                    activeColor: Colors.white,
+                                    activeThumbColor: Colors.white,
                                     activeTrackColor: AppColors.colorE5D1B2,
                                     onChanged: (bool value) => setState(() {
                                       useGlassMorphism = value;
@@ -208,7 +211,7 @@ class MySampleState extends State<MySample> {
                                   Switch(
                                     value: useBackgroundImage,
                                     inactiveTrackColor: Colors.grey,
-                                    activeColor: Colors.white,
+                                    activeThumbColor: Colors.white,
                                     activeTrackColor: AppColors.colorE5D1B2,
                                     onChanged: (bool value) => setState(() {
                                       useBackgroundImage = value;
@@ -229,7 +232,7 @@ class MySampleState extends State<MySample> {
                                   Switch(
                                     value: useFloatingAnimation,
                                     inactiveTrackColor: Colors.grey,
-                                    activeColor: Colors.white,
+                                    activeThumbColor: Colors.white,
                                     activeTrackColor: AppColors.colorE5D1B2,
                                     onChanged: (bool value) => setState(() {
                                       useFloatingAnimation = value;
@@ -295,9 +298,9 @@ class MySampleState extends State<MySample> {
 
   void _onValidate() {
     if (formKey.currentState?.validate() ?? false) {
-      print('valid!');
+      debugPrint('valid!');
     } else {
-      print('invalid!');
+      debugPrint('invalid!');
     }
   }
 

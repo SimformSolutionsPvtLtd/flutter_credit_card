@@ -16,7 +16,7 @@ and float.
   s.source           = { :http => 'https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/master' }
   s.source_files = 'flutter_credit_card/Sources/flutter_credit_card/**/*.swift'
   s.dependency 'Flutter'
-  s.platform = :ios, '12.0'
+  s.platform = :ios, '13.0'
 
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.swift_version = '5.0'

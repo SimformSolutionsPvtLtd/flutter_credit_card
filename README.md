@@ -41,6 +41,21 @@ A Flutter package allows you to easily implement the Credit card's UI easily wit
     </tr>
 </table>
 
+## Requirements
+
+| Requirement | Minimum |
+|-------------|---------|
+| Flutter     | 3.41.0  |
+| Dart        | 3.11.0  |
+| iOS         | 13.0    |
+
+Swift Package Manager is supported on iOS. CocoaPods continues to work.
+
+## Migration guide for Version 5.x.x
+- Upgrade to Flutter 3.41.0 or newer (Dart 3.11.0).
+- Raise your iOS deployment target to 13.0 (`platform :ios, '13.0'` in `ios/Podfile`).
+- No Dart API changes. Apps using the generated plugin registrant need no native changes.
+
 ## Migration guide for Version 4.x.x
 - The `themeColor`, `textColor`, and `cursorColor` properties have been removed from `CreditCardForm` due to changes in how it detects and applies application themes. Please check out the example app to learn how to apply those using `Theme`.
 - The `cardNumberDecoration`, `expiryDateDecoration`, `cvvCodeDecoration`, and `cardHolderDecoration` properties are moved to the newly added `InputDecoration` class that also has `textStyle` properties for all the textFields of the `CreditCardForm`.

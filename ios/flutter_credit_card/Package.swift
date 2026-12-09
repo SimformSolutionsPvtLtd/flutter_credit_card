@@ -4,7 +4,7 @@ import PackageDescription
 let package = Package(
   name: "flutter_credit_card",
   platforms: [
-    .iOS("12.0")
+    .iOS("13.0")
   ],
   products: [
     .library(name: "flutter-credit-card", targets: ["flutter_credit_card"])

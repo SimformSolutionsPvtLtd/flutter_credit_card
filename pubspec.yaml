@@ -1,7 +1,7 @@
 name: flutter_credit_card
 description: A Credit Card widget package with support of entering card details, and animations like card flip
   and float.
-version: 4.1.0
+version: 5.0.0
 homepage: https://github.com/simformsolutions/flutter_credit_card
 issue_tracker: https://github.com/simformsolutions/flutter_credit_card/issues
 topics:
@@ -12,8 +12,8 @@ topics:
   - credit-card-form
 
 environment:
-  sdk: '>=2.17.0 <4.0.0'
-  flutter: '>=3.0.0'
+  sdk: ^3.11.0
+  flutter: '>=3.41.0'
 
 dependencies:
   flutter:

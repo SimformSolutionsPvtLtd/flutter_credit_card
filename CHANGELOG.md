@@ -1,3 +1,9 @@
+# [5.0.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/5.0.0)
+
+- **Breaking:** Minimum supported Flutter version is now 3.41.0 and minimum Dart version is now 3.11.0, required for Swift Package Manager support.
+- **Breaking:** Minimum supported iOS version is now 13.0.
+- Added Swift Package Manager (SPM) support for iOS. CocoaPods remains supported.
+
 # [4.1.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/4.1.0)
 
 - Fixed floating event stream bad state exception [#157](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/157).

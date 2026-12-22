@@ -48,6 +48,7 @@ A Flutter package allows you to easily implement the Credit card's UI easily wit
 | Flutter     | 3.47.0  |
 | Dart        | 3.13.0  |
 | iOS         | 15.0    |
+| Android     | API 24  |
 
 Swift Package Manager is supported on iOS. CocoaPods continues to work.
 
@@ -58,6 +59,7 @@ Swift Package Manager is supported on iOS. CocoaPods continues to work.
   - Import `package:material_ui/material_ui.dart` instead of `package:flutter/material.dart`, including where you create your `MaterialApp`, `Scaffold` and `Theme`, and the `InputDecoration`s you pass to `InputConfiguration`.
   - `CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
 - Raise your iOS deployment target to 15.0 (`platform :ios, '15.0'` in `ios/Podfile`).
+- Set your Android `minSdk` to 24 or higher.
 - No other Dart API changes. Apps using the generated plugin registrant need no native changes.
 
 ## Migration guide for Version 4.x.x

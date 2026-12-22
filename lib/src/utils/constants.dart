@@ -58,7 +58,6 @@ class AppConstants {
       'com.simform.flutter_credit_card/gyroscope';
   static const String isGyroAvailableMethod = 'isGyroscopeAvailable';
   static const String initiateMethod = 'initiateEvents';
-  static const String cancelMethod = 'cancelEvents';
 
   // TODO(aditya): Switch to records instead of list as key for the inner map. For ex (start: 655021, end: 655058).
   /// Credit Card number prefix patterns as of March 2019.

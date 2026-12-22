@@ -9,6 +9,8 @@
 - Migrated the Android plugin to built-in Kotlin [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199).
 - Added support for web builds compiled to WebAssembly (WASM).
 - Added Swift Package Manager (SPM) support for iOS. CocoaPods remains supported.
+- Fixed the floating card not following the device's tilt on iOS [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
+- Fixed removing or disabling a card stopping the tilt effect of the other floating cards [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
 
 # [4.1.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/4.1.0)
 

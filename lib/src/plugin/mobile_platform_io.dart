@@ -4,4 +4,6 @@ import 'dart:io';
 ///
 /// Uses `dart:io` instead of `defaultTargetPlatform`, which is Android in
 /// widget tests and would call the plugin where it isn't available.
-final bool isMobilePlatform = Platform.isIOS || Platform.isAndroid;
+///
+/// Not final, so tests can cover the mobile code path.
+bool isMobilePlatform = Platform.isIOS || Platform.isAndroid;

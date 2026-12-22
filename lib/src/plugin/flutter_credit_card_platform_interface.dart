@@ -28,6 +28,8 @@ abstract class FlutterCreditCardPlatform extends PlatformInterface {
   bool get isGyroscopeAvailable => false;
 
   /// The stream having gyroscope data events, if available.
+  ///
+  /// The gyroscope runs only while this stream has listeners.
   Stream<FloatingEvent>? get floatingStream => null;
 
   /// Initializes the method and event channels.
@@ -35,10 +37,4 @@ abstract class FlutterCreditCardPlatform extends PlatformInterface {
 
   /// Initiates the gyroscope data events.
   Future<void> initiateEvents() async => throw UnimplementedError();
-
-  /// Cancels the gyroscope data events.
-  Future<void> cancelEvents() async => throw UnimplementedError();
-
-  /// Disposes the method and event channels.
-  Future<void> dispose() async => throw UnimplementedError();
 }

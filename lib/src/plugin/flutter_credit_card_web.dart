@@ -26,10 +26,4 @@ class FlutterCreditCardWeb extends FlutterCreditCardPlatform {
 
   @override
   Future<void> initiateEvents() async {}
-
-  @override
-  Future<void> cancelEvents() async {}
-
-  @override
-  Future<void> dispose() async {}
 }

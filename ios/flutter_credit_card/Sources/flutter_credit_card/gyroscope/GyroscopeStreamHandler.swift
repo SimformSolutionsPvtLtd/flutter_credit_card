@@ -3,38 +3,41 @@ import Flutter
 import UIKit
 
 internal class GyroscopeStreamHandler: NSObject, FlutterStreamHandler {
-  private var motionManager: CMMotionManager?
+  private let motionManager: CMMotionManager
+  private let getInterfaceOrientation: () -> UIInterfaceOrientation
 
-  init(motionManager: CMMotionManager) {
+  init(motionManager: CMMotionManager, getInterfaceOrientation: @escaping () -> UIInterfaceOrientation) {
     self.motionManager = motionManager
+    self.getInterfaceOrientation = getInterfaceOrientation
     // Gyroscope event interval set to 60 fps, specified in seconds.
-    self.motionManager!.gyroUpdateInterval = 0.016666
+    self.motionManager.gyroUpdateInterval = 0.016666
     super.init()
   }
 
-  public func onListen(withArguments arguments: Any?, eventSink sink: @escaping FlutterEventSink)
-    -> FlutterError?
-  {
-    motionManager?.startGyroUpdates(to: OperationQueue()) { (gyroData, error) in
-      if let rotationRate = gyroData?.rotationRate {
-        sink(GyroscopeStreamHandler.processForOrientation(rotationRate))
+  public func onListen(withArguments arguments: Any?, eventSink sink: @escaping FlutterEventSink) -> FlutterError? {
+    // Flutter requires platform channel messages to be sent on the main thread.
+    motionManager.startGyroUpdates(to: .main) { [weak self] (gyroData, error) in
+      if let self = self, let rotationRate = gyroData?.rotationRate {
+        sink(self.processForOrientation(rotationRate))
       }
     }
     return nil
   }
 
   public func onCancel(withArguments arguments: Any?) -> FlutterError? {
-    motionManager?.stopGyroUpdates()
-    motionManager = nil
+    motionManager.stopGyroUpdates()
     return nil
   }
 
-  static private func processForOrientation(_ rotation: CMRotationRate) -> [Double] {
-    switch UIDevice.current.orientation {
-    case UIDeviceOrientation.landscapeLeft:
+  /// Turns the device's axes to match the screen's, which can differ from how the device is held.
+  private func processForOrientation(_ rotation: CMRotationRate) -> [Double] {
+    switch getInterfaceOrientation() {
+    case .landscapeRight:
       return [-rotation.y, rotation.x, rotation.z]
-    case UIDeviceOrientation.landscapeRight:
+    case .landscapeLeft:
       return [rotation.y, -rotation.x, rotation.z]
+    case .portraitUpsideDown:
+      return [-rotation.x, -rotation.y, rotation.z]
     default:
       return [rotation.x, rotation.y, rotation.z]
     }

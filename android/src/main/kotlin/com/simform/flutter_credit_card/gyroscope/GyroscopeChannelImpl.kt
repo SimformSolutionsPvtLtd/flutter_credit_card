@@ -35,11 +35,6 @@ internal class GyroscopeChannelImpl(
 
             Constants.IS_GYRO_AVAILABLE -> result.success(hasGyroAvailability())
 
-            Constants.CANCEL_EVENTS -> {
-                eventStreamDisposal()
-                result.success(null)
-            }
-
             else -> result.notImplemented()
         }
     }
@@ -50,7 +45,8 @@ internal class GyroscopeChannelImpl(
     }
 
     private fun eventStreamSetup() {
-        if (!hasGyroAvailability()) return
+        // Replacing the handler of an active stream would leave its sensor listener running.
+        if (streamHandler != null || !hasGyroAvailability()) return
 
         val sensorsManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
 
@@ -59,12 +55,13 @@ internal class GyroscopeChannelImpl(
             Constants.GYROSCOPE_CHANNEL_NAME,
         ) else eventChannel
 
-        streamHandler = GyroscopeStreamHandler(getDisplay(), sensorsManager)
+        streamHandler = GyroscopeStreamHandler(getDisplay, sensorsManager)
         eventChannel!!.setStreamHandler(streamHandler)
     }
 
     private fun eventStreamDisposal() {
         streamHandler?.onCancel(null)
+        streamHandler = null
         eventChannel?.setStreamHandler(null)
         eventChannel = null
     }

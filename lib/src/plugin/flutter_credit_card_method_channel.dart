@@ -9,13 +9,15 @@ import 'mobile_platform_web.dart'
 
 /// An implementation of [FlutterCreditCardPlatform] that uses method channels.
 class MethodChannelFlutterCreditCard extends FlutterCreditCardPlatform {
-  static EventChannel? _gyroscopeEventChannel;
+  EventChannel? _gyroscopeEventChannel;
 
-  static MethodChannel? _methodChannel;
+  MethodChannel? _methodChannel;
 
-  static Stream<FloatingEvent>? _gyroscopeStream;
+  Stream<FloatingEvent>? _gyroscopeStream;
 
-  static bool _isGyroscopeAvailable = false;
+  bool _isGyroscopeAvailable = false;
+
+  Future<void>? _initialization;
 
   @override
   bool get isGyroscopeAvailable => _isGyroscopeAvailable;
@@ -43,8 +45,19 @@ class MethodChannelFlutterCreditCard extends FlutterCreditCardPlatform {
     }
   }
 
+  /// Runs once, as the gyroscope is shared by all cards. A failed attempt is
+  /// not kept, so the next call tries again.
   @override
   Future<void> initialize() async {
+    try {
+      await (_initialization ??= _initialize());
+    } catch (_) {
+      _initialization = null;
+      rethrow;
+    }
+  }
+
+  Future<void> _initialize() async {
     _methodChannel ??= const MethodChannel(AppConstants.gyroMethodChannelName);
     _gyroscopeEventChannel ??= const EventChannel(
       AppConstants.gyroEventChannelName,
@@ -69,21 +82,4 @@ class MethodChannelFlutterCreditCard extends FlutterCreditCardPlatform {
   @override
   Future<void> initiateEvents() async =>
       _methodChannel?.invokeMethod<dynamic>(AppConstants.initiateMethod);
-
-  @override
-  Future<void> cancelEvents() async {
-    _gyroscopeStream = null;
-    return _methodChannel?.invokeMethod<dynamic>(AppConstants.cancelMethod);
-  }
-
-  @override
-  Future<void> dispose() async {
-    if (_isGyroscopeAvailable) {
-      await cancelEvents();
-    }
-    _isGyroscopeAvailable = false;
-    _gyroscopeEventChannel = null;
-
-    _methodChannel = null;
-  }
 }

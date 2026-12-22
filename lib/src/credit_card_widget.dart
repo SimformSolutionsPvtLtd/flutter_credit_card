@@ -202,6 +202,11 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
   final StreamController<FloatingEvent> backCardFloatStream =
       StreamController<FloatingEvent>.broadcast();
 
+  StreamSubscription<FloatingEvent>? _gyroscopeSubscription;
+
+  /// Whether the card should be listening to the gyroscope at the moment.
+  bool _isGyroscopeNeeded = false;
+
   Orientation? orientation;
   Size? screenSize;
 
@@ -263,6 +268,8 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
     // TODO(aditya): Use AppLifecycleListener once Flutter 3.13 is the minimum support version.
     switch (state) {
       case AppLifecycleState.inactive:
+      // Covers cards that started listening while the app was inactive.
+      case AppLifecycleState.hidden:
         _handleFloatingAnimationSetup(shouldCancel: true);
         break;
       case AppLifecycleState.resumed:
@@ -334,7 +341,7 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
 
   @override
   void dispose() {
-    FlutterCreditCardPlatform.instance.dispose();
+    _cancelGyroscope();
     controller.dispose();
     backCardFloatStream.close();
     frontCardFloatStream.close();
@@ -707,21 +714,36 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
         : child;
   }
 
+  /// Stops this card's updates only, as the gyroscope is shared by all cards.
+  void _cancelGyroscope() {
+    _isGyroscopeNeeded = false;
+    _gyroscopeSubscription?.cancel();
+    _gyroscopeSubscription = null;
+  }
+
   void _handleFloatingAnimationSetup({bool? shouldCancel}) {
     if (shouldCancel ?? !widget.enableFloatingCard) {
-      FlutterCreditCardPlatform.instance.dispose();
+      _cancelGyroscope();
       return;
     }
 
+    _isGyroscopeNeeded = true;
     FlutterCreditCardPlatform.instance.initialize().then((_) {
+      // The card may have been removed or disabled, or the app sent to the
+      // background, in the meantime.
+      if (!_isGyroscopeNeeded) {
+        return;
+      }
+
       final bool isGyroAvailable =
           FlutterCreditCardPlatform.instance.isGyroscopeAvailable;
       floatController.isGyroscopeAvailable = isGyroAvailable;
 
       if (isGyroAvailable) {
-        FlutterCreditCardPlatform.instance.floatingStream?.listen(
-          _processFloatingEvent,
-        );
+        _gyroscopeSubscription ??= FlutterCreditCardPlatform
+            .instance
+            .floatingStream
+            ?.listen(_processFloatingEvent);
       }
     });
   }

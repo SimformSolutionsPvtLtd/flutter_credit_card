@@ -10,9 +10,10 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.EventChannel.EventSink
 
 internal class GyroscopeStreamHandler(
-    private val display: Display?,
+    private val getDisplay: () -> Display?,
     private val sensorManager: SensorManager,
 ) : EventChannel.StreamHandler {
+    private var display: Display? = null
     private var sensorEventListener: SensorEventListener? = null
 
     private val sensor: Sensor? by lazy {
@@ -24,6 +25,8 @@ internal class GyroscopeStreamHandler(
             events.error("SENSOR_UNAVAILABLE", "Gyroscope sensor is not available on this device.", null)
             return
         }
+        // Read on each listen, as the activity may have changed since the last one.
+        display = getDisplay()
         sensorEventListener = createSensorEventListener(events)
         // Gyroscope Event sample period set at 60 fps, specified in microseconds.
         sensorManager.registerListener(sensorEventListener, sensor, 16666)
@@ -46,6 +49,7 @@ internal class GyroscopeStreamHandler(
     }
 
     private fun processForOrientation(values: FloatArray): DoubleArray {
+        val display = display
         if (display == null) {
             return values.map { it.toDouble() }.toDoubleArray()
         } else {
@@ -56,10 +60,15 @@ internal class GyroscopeStreamHandler(
             val z = values[2].toDouble()
 
             when (display.rotation) {
-                Surface.ROTATION_0,
-                Surface.ROTATION_180 -> {
+                Surface.ROTATION_0 -> {
                     arr[0] = x
                     arr[1] = y
+                    arr[2] = z
+                }
+
+                Surface.ROTATION_180 -> {
+                    arr[0] = -x
+                    arr[1] = -y
                     arr[2] = z
                 }
 

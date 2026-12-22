@@ -191,8 +191,8 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
 
   late FloatingShadowConfig? floatingShadowConfig =
       widget.enableFloatingCard && widget.floatingConfig.isShadowEnabled
-          ? widget.floatingConfig.shadowConfig
-          : null;
+      ? widget.floatingConfig.shadowConfig
+      : null;
 
   final FloatingController floatController = FloatingController.predefined();
 
@@ -207,8 +207,8 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
 
   /// Gives the radians pivoting opposite to the device movement with a center
   /// anchor point.
-  double? get glarePosition => widget.enableFloatingCard &&
-          widget.floatingConfig.isGlareEnabled
+  double? get glarePosition =>
+      widget.enableFloatingCard && widget.floatingConfig.isGlareEnabled
       ? pi / 4 + (floatController.y / floatController.maximumAngle * (2 * pi))
       : null;
 
@@ -251,8 +251,8 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
         oldWidget.floatingConfig != widget.floatingConfig) {
       floatingShadowConfig =
           widget.enableFloatingCard && widget.floatingConfig.isShadowEnabled
-              ? widget.floatingConfig.shadowConfig
-              : null;
+          ? widget.floatingConfig.shadowConfig
+          : null;
       _handleFloatingAnimationSetup();
     }
     super.didUpdateWidget(oldWidget);
@@ -327,7 +327,7 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
                 );
               },
             ),
-          )
+          ),
       ],
     );
   }
@@ -366,10 +366,7 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
     floatingCardStream.add(event);
   }
 
-  void _toggleSide({
-    required bool flipFromRight,
-    bool? showBackSide,
-  }) {
+  void _toggleSide({required bool flipFromRight, bool? showBackSide}) {
     _updateRotations(flipFromRight);
     if (showBackSide ?? isFrontVisible) {
       isFrontVisible = false;
@@ -382,40 +379,41 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
 
   void _updateRotations(bool isRightSwipe) {
     setState(() {
-      final bool rotateToLeft = (isFrontVisible && !isRightSwipe) ||
+      final bool rotateToLeft =
+          (isFrontVisible && !isRightSwipe) ||
           (!isFrontVisible && isRightSwipe);
       final double start = rotateToLeft ? (pi / 2) : (-pi / 2);
       final double end = rotateToLeft ? (-pi / 2) : (pi / 2);
 
       ///Initialize the Front to back rotation tween sequence.
-      _frontRotation = TweenSequence<double>(
-        <TweenSequenceItem<double>>[
-          TweenSequenceItem<double>(
-            tween: Tween<double>(begin: 0.0, end: start)
-                .chain(CurveTween(curve: Curves.linear)),
-            weight: 50.0,
-          ),
-          TweenSequenceItem<double>(
-            tween: ConstantTween<double>(end),
-            weight: 50.0,
-          ),
-        ],
-      ).animate(controller);
+      _frontRotation = TweenSequence<double>(<TweenSequenceItem<double>>[
+        TweenSequenceItem<double>(
+          tween: Tween<double>(
+            begin: 0.0,
+            end: start,
+          ).chain(CurveTween(curve: Curves.linear)),
+          weight: 50.0,
+        ),
+        TweenSequenceItem<double>(
+          tween: ConstantTween<double>(end),
+          weight: 50.0,
+        ),
+      ]).animate(controller);
 
       ///Initialize the Back to Front rotation tween sequence.
-      _backRotation = TweenSequence<double>(
-        <TweenSequenceItem<double>>[
-          TweenSequenceItem<double>(
-            tween: ConstantTween<double>(start),
-            weight: 50.0,
-          ),
-          TweenSequenceItem<double>(
-            tween: Tween<double>(begin: end, end: 0.0)
-                .chain(CurveTween(curve: Curves.linear)),
-            weight: 50.0,
-          ),
-        ],
-      ).animate(controller);
+      _backRotation = TweenSequence<double>(<TweenSequenceItem<double>>[
+        TweenSequenceItem<double>(
+          tween: ConstantTween<double>(start),
+          weight: 50.0,
+        ),
+        TweenSequenceItem<double>(
+          tween: Tween<double>(
+            begin: end,
+            end: 0.0,
+          ).chain(CurveTween(curve: Curves.linear)),
+          weight: 50.0,
+        ),
+      ]).animate(controller);
     });
   }
 
@@ -424,15 +422,15 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
   /// Card number, Exp. year and Card holder name
   ///
   Widget _buildFrontContainer() {
-    final TextStyle defaultTextStyle =
-        Theme.of(context).textTheme.titleLarge!.merge(
-              const TextStyle(
-                color: Colors.white,
-                fontFamily: AppConstants.fontFamily,
-                fontSize: 15,
-                package: AppConstants.packageName,
-              ),
-            );
+    final TextStyle defaultTextStyle = Theme.of(context).textTheme.titleLarge!
+        .merge(
+          const TextStyle(
+            color: Colors.white,
+            fontFamily: AppConstants.fontFamily,
+            fontSize: 15,
+            package: AppConstants.packageName,
+          ),
+        );
 
     String number = widget.cardNumber;
     if (widget.obscureCardNumber) {
@@ -535,7 +533,8 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
                 children: <Widget>[
                   Text(
                     widget.labelValidThru,
-                    style: widget.textStyle ??
+                    style:
+                        widget.textStyle ??
                         defaultTextStyle.copyWith(fontSize: 7),
                     textAlign: TextAlign.center,
                   ),
@@ -582,15 +581,15 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
   /// Builds a back container containing cvv
   ///
   Widget _buildBackContainer() {
-    final TextStyle defaultTextStyle =
-        Theme.of(context).textTheme.titleLarge!.merge(
-              const TextStyle(
-                color: Colors.black,
-                fontFamily: AppConstants.fontFamily,
-                fontSize: 16,
-                package: AppConstants.packageName,
-              ),
-            );
+    final TextStyle defaultTextStyle = Theme.of(context).textTheme.titleLarge!
+        .merge(
+          const TextStyle(
+            color: Colors.black,
+            fontFamily: AppConstants.fontFamily,
+            fontSize: 16,
+            package: AppConstants.packageName,
+          ),
+        );
 
     final String cvv = widget.obscureCardCvv
         ? widget.cvvCode.replaceAll(RegExp(r'\d'), '*')
@@ -601,10 +600,8 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
       stream: backCardFloatStream.stream,
       onEvent: (FloatingEvent? event) =>
           floatController.transform(event, shouldAvoid: controller.isAnimating),
-      child: () => _backCardBackground(
-        defaultTextStyle: defaultTextStyle,
-        cvv: cvv,
-      ),
+      child: () =>
+          _backCardBackground(defaultTextStyle: defaultTextStyle, cvv: cvv),
     );
   }
 
@@ -644,10 +641,7 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
                 children: <Widget>[
                   Expanded(
                     flex: 9,
-                    child: Container(
-                      height: 48,
-                      color: Colors.white70,
-                    ),
+                    child: Container(height: 48, color: Colors.white70),
                   ),
                   Expanded(
                     flex: 3,
@@ -658,15 +652,15 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
                         child: Text(
                           widget.cvvCode.isEmpty
                               ? isAmex
-                                  ? AppConstants.fourX
-                                  : AppConstants.threeX
+                                    ? AppConstants.fourX
+                                    : AppConstants.threeX
                               : cvv,
                           maxLines: 1,
                           style: widget.textStyle ?? defaultTextStyle,
                         ),
                       ),
                     ),
-                  )
+                  ),
                 ],
               ),
             ),
@@ -725,8 +719,9 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
       floatController.isGyroscopeAvailable = isGyroAvailable;
 
       if (isGyroAvailable) {
-        FlutterCreditCardPlatform.instance.floatingStream
-            ?.listen(_processFloatingEvent);
+        FlutterCreditCardPlatform.instance.floatingStream?.listen(
+          _processFloatingEvent,
+        );
       }
     });
   }

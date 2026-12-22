@@ -26,14 +26,14 @@ class MethodChannelFlutterCreditCard extends FlutterCreditCardPlatform {
       _gyroscopeStream ??= _gyroscopeEventChannel
           ?.receiveBroadcastStream()
           .map<FloatingEvent>((dynamic event) {
-        final List<double> list = event.cast<double>();
-        return FloatingEvent(
-          type: FloatingType.gyroscope,
-          x: list.first,
-          y: list[1],
-          z: list[2],
-        );
-      });
+            final List<double> list = event.cast<double>();
+            return FloatingEvent(
+              type: FloatingType.gyroscope,
+              x: list.first,
+              y: list[1],
+              z: list[2],
+            );
+          });
       return _gyroscopeStream as Stream<FloatingEvent>;
     } catch (e) {
       // If a PlatformException is thrown, the plugin is not available on the
@@ -51,7 +51,8 @@ class MethodChannelFlutterCreditCard extends FlutterCreditCardPlatform {
     );
 
     if (Platform.isIOS || Platform.isAndroid) {
-      _isGyroscopeAvailable = await _methodChannel!.invokeMethod<dynamic>(
+      _isGyroscopeAvailable =
+          await _methodChannel!.invokeMethod<dynamic>(
             AppConstants.isGyroAvailableMethod,
           ) ??
           false;

@@ -23,10 +23,7 @@ class MySampleState extends State<MySample> {
   bool useBackgroundImage = false;
   bool useFloatingAnimation = true;
   final OutlineInputBorder border = OutlineInputBorder(
-    borderSide: BorderSide(
-      color: Colors.grey.withOpacity(0.7),
-      width: 2.0,
-    ),
+    borderSide: BorderSide(color: Colors.grey.withOpacity(0.7), width: 2.0),
   );
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -125,8 +122,9 @@ class MySampleState extends State<MySample> {
                       cardBgColor: isLightTheme
                           ? AppColors.cardBgLightColor
                           : AppColors.cardBgColor,
-                      backgroundImage:
-                          useBackgroundImage ? 'assets/card_bg.png' : null,
+                      backgroundImage: useBackgroundImage
+                          ? 'assets/card_bg.png'
+                          : null,
                       isSwipeGestureEnabled: true,
                       onCreditCardWidgetChange:
                           (CreditCardBrand creditCardBrand) {},
@@ -177,8 +175,9 @@ class MySampleState extends State<MySample> {
                             ),
                             const SizedBox(height: 20),
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
@@ -197,8 +196,9 @@ class MySampleState extends State<MySample> {
                               ),
                             ),
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
@@ -217,8 +217,9 @@ class MySampleState extends State<MySample> {
                               ),
                             ),
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: <Widget>[
@@ -262,8 +263,9 @@ class MySampleState extends State<MySample> {
                                     Radius.circular(8),
                                   ),
                                 ),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 15),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 15,
+                                ),
                                 alignment: Alignment.center,
                                 child: const Text(
                                   'Validate',

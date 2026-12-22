@@ -1,3 +1,7 @@
+# [5.0.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/5.0.0)
+
+- Fixed the floating card not following the device's tilt on iOS [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
+
 # [4.1.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/4.1.0)
 
 - Fixed floating event stream bad state exception [#157](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/157).

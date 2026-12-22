@@ -2,7 +2,8 @@ import Flutter
 import CoreMotion
 
 internal class GyroscopeChannelImpl {
-    private var motionManager: CMMotionManager?
+    // Kept for the lifetime of the channel, as availability is queried before the events are initiated.
+    private let motionManager = CMMotionManager()
     private var eventChannel: FlutterEventChannel?
     private var methodChannel: FlutterMethodChannel?
     private var streamHandler: GyroscopeStreamHandler?
@@ -10,7 +11,14 @@ internal class GyroscopeChannelImpl {
     init(messenger: FlutterBinaryMessenger) {
         eventChannel = FlutterEventChannel(name: Constants.gyroEventChannel, binaryMessenger: messenger)
         methodChannel = FlutterMethodChannel(name: Constants.gyroMethodChannel, binaryMessenger: messenger)
-        methodChannel?.setMethodCallHandler(onMethodCall)
+        // Captured weakly, as the messenger retains the handler and would keep this instance alive.
+        methodChannel?.setMethodCallHandler { [weak self] call, result in
+            guard let self = self else {
+                result(FlutterMethodNotImplemented)
+                return
+            }
+            self.onMethodCall(call, result: result)
+        }
     }
     
     deinit {
@@ -35,13 +43,10 @@ internal class GyroscopeChannelImpl {
     }
     
     private func eventStreamSetup() {
-        motionManager = CMMotionManager()
-        if (!hasGyroAvailability()) {
-            motionManager = nil
-            return
-        }
+        // Replacing the handler of an active stream would prevent it from being cancelled.
+        guard hasGyroAvailability(), streamHandler == nil else { return }
 
-        streamHandler = streamHandler ?? GyroscopeStreamHandler(motionManager: motionManager!)
+        streamHandler = GyroscopeStreamHandler(motionManager: motionManager)
         eventChannel?.setStreamHandler(streamHandler)
     }
     
@@ -49,10 +54,9 @@ internal class GyroscopeChannelImpl {
         _ = streamHandler?.onCancel(withArguments: nil)
         eventChannel?.setStreamHandler(nil)
         streamHandler = nil
-        motionManager = nil
     }
     
     private func hasGyroAvailability() -> Bool {
-        return motionManager?.isGyroAvailable ?? false
+        return motionManager.isGyroAvailable
     }
 }

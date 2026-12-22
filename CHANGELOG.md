@@ -4,6 +4,9 @@
 - **Breaking:** Minimum supported Dart version is now 3.13.0.
 - **Breaking:** Use the `material_ui` package instead of the `flutter/material.dart` import deprecated in Flutter 3.47. Apps that use `CreditCardForm` must migrate to `material_ui`, including their `MaterialApp`, `Scaffold` and any `InputDecoration` passed to `InputConfiguration`. Otherwise the form throws errors.
 - **Breaking:** Minimum supported iOS version is now 15.0, required by Flutter 3.47.
+- **Breaking:** Minimum supported Android version is now 7.0 (API 24), Flutter's own default minimum.
+- Fixed Android build failure caused by an outdated `compileSdk`, now raised to 36 [#193](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/193), [#200](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/200).
+- Migrated the Android plugin to built-in Kotlin [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199).
 - Added Swift Package Manager (SPM) support for iOS. CocoaPods remains supported.
 
 # [4.1.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/4.1.0)

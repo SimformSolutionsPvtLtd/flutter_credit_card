@@ -23,8 +23,15 @@ class Validators {
         ? DateTime(year, month + 1, 0).day
         : DateTime(year + 1, 1, 0).day;
 
-    final DateTime cardDate =
-        DateTime(year, month, lastDayOfMonth, 23, 59, 59, 999);
+    final DateTime cardDate = DateTime(
+      year,
+      month,
+      lastDayOfMonth,
+      23,
+      59,
+      59,
+      999,
+    );
 
     if (cardDate.isBefore(now) || month > 12 || month == 0) {
       return errorMsg;

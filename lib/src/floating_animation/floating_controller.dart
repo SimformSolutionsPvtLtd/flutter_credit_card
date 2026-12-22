@@ -15,9 +15,9 @@ class FloatingController {
   });
 
   FloatingController.predefined()
-      : restBackVelocity = AppConstants.defaultRestBackVel,
-        maximumAngle = AppConstants.defaultMaximumAngle,
-        isGyroscopeAvailable = false;
+    : restBackVelocity = AppConstants.defaultRestBackVel,
+      maximumAngle = AppConstants.defaultMaximumAngle,
+      isGyroscopeAvailable = false;
 
   bool isGyroscopeAvailable;
 
@@ -60,6 +60,7 @@ class FloatingController {
   /// received from the [event].
   Matrix4 transform(
     FloatingEvent? event, {
+
     /// Denotes whether to avoid applying any transformation.
     bool shouldAvoid = false,
   }) {

@@ -25,10 +25,10 @@ class CardBackground extends StatelessWidget {
     this.shadowConfig,
     super.key,
   }) : assert(
-          backgroundImage == null || backgroundNetworkImage == null,
-          'You can\'t use network image & asset image at same time as card'
-          ' background',
-        );
+         backgroundImage == null || backgroundNetworkImage == null,
+         'You can\'t use network image & asset image at same time as card'
+         ' background',
+       );
 
   final String? backgroundImage;
   final String? backgroundNetworkImage;
@@ -55,7 +55,7 @@ class CardBackground extends StatelessWidget {
             : constraints.maxWidth;
         final double implicitHeight = orientation.isPortrait
             ? ((width ?? screenWidth) - (padding * 2)) *
-                AppConstants.creditCardAspectRatio
+                  AppConstants.creditCardAspectRatio
             : screenSize.height / 2;
         return Stack(
           alignment: Alignment.center,
@@ -72,7 +72,8 @@ class CardBackground extends StatelessWidget {
                         BoxShadow(
                           blurRadius: shadowConfig!.blurRadius,
                           color: shadowConfig!.color,
-                          offset: shadowConfig!.offset +
+                          offset:
+                              shadowConfig!.offset +
                               Offset(
                                 floatingController!.y * 100,
                                 -floatingController!.x * 100,
@@ -89,11 +90,11 @@ class CardBackground extends StatelessWidget {
                         fit: BoxFit.fill,
                       )
                     : backgroundNetworkImage?.isNotEmpty ?? false
-                        ? DecorationImage(
-                            image: NetworkImage(backgroundNetworkImage!),
-                            fit: BoxFit.fill,
-                          )
-                        : null,
+                    ? DecorationImage(
+                        image: NetworkImage(backgroundNetworkImage!),
+                        fit: BoxFit.fill,
+                      )
+                    : null,
               ),
               child: GlareEffectWidget(
                 border: border,
@@ -125,10 +126,8 @@ class CardBackground extends StatelessWidget {
 }
 
 class _GlassmorphicBorder extends StatelessWidget {
-  _GlassmorphicBorder({
-    required this.height,
-    required this.width,
-  }) : _painter = _GradientPainter(strokeWidth: 2, radius: 10);
+  _GlassmorphicBorder({required this.height, required this.width})
+    : _painter = _GradientPainter(strokeWidth: 2, radius: 10);
   final _GradientPainter _painter;
   final double width;
   final double height;
@@ -160,36 +159,41 @@ class _GradientPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final LinearGradient gradient = LinearGradient(
-        begin: Alignment.bottomRight,
-        end: Alignment.topLeft,
-        colors: <Color>[
-          Colors.white.withAlpha(50),
-          Colors.white.withAlpha(55),
-          Colors.white.withAlpha(50),
-        ],
-        stops: const <double>[
-          0.06,
-          0.95,
-          1
-        ]);
+      begin: Alignment.bottomRight,
+      end: Alignment.topLeft,
+      colors: <Color>[
+        Colors.white.withAlpha(50),
+        Colors.white.withAlpha(55),
+        Colors.white.withAlpha(50),
+      ],
+      stops: const <double>[0.06, 0.95, 1],
+    );
     final RRect innerRect2 = RRect.fromRectAndRadius(
-        Rect.fromLTRB(strokeWidth, strokeWidth, size.width - strokeWidth,
-            size.height - strokeWidth),
-        Radius.circular(radius - strokeWidth));
+      Rect.fromLTRB(
+        strokeWidth,
+        strokeWidth,
+        size.width - strokeWidth,
+        size.height - strokeWidth,
+      ),
+      Radius.circular(radius - strokeWidth),
+    );
 
     final RRect outerRect = RRect.fromRectAndRadius(
-        Rect.fromLTRB(0, 0, size.width, size.height), Radius.circular(radius));
+      Rect.fromLTRB(0, 0, size.width, size.height),
+      Radius.circular(radius),
+    );
     paintObject.shader = gradient.createShader(Offset.zero & size);
 
     final Path outerRectPath = Path()..addRRect(outerRect);
     final Path innerRectPath2 = Path()..addRRect(innerRect2);
     canvas.drawPath(
-        Path.combine(
-            PathOperation.difference,
-            outerRectPath,
-            Path.combine(
-                PathOperation.intersect, outerRectPath, innerRectPath2)),
-        paintObject);
+      Path.combine(
+        PathOperation.difference,
+        outerRectPath,
+        Path.combine(PathOperation.intersect, outerRectPath, innerRectPath2),
+      ),
+      paintObject,
+    );
   }
 
   @override

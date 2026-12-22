@@ -22,15 +22,13 @@ class FloatAnimationBuilder extends StatelessWidget {
     return isEnabled
         ? StreamBuilder<FloatingEvent>(
             stream: stream,
-            builder: (
-              BuildContext context,
-              AsyncSnapshot<FloatingEvent> snapshot,
-            ) =>
-                Transform(
-              transform: onEvent(snapshot.data),
-              alignment: FractionalOffset.center,
-              child: child(),
-            ),
+            builder:
+                (BuildContext context, AsyncSnapshot<FloatingEvent> snapshot) =>
+                    Transform(
+                      transform: onEvent(snapshot.data),
+                      alignment: FractionalOffset.center,
+                      child: child(),
+                    ),
           )
         : child();
   }

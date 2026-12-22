@@ -105,11 +105,7 @@ class _CursorListenerState extends State<CursorListener> {
 
     // Notify the position change.
     widget.onPositionChange(
-      FloatingEvent(
-        type: FloatingType.pointer,
-        x: x,
-        y: y,
-      ),
+      FloatingEvent(type: FloatingType.pointer, x: x, y: y),
     );
 
     // Store the previous values.
@@ -122,20 +118,17 @@ class _CursorListenerState extends State<CursorListener> {
   Future<void> _onCursorEnter() async {
     _cancelVelocityTimer();
 
-    velocityTimer = Timer.periodic(
-      AppConstants.fps60Offset,
-      (_) {
-        if (intensityFactor < 1) {
-          if (intensityFactor <= 0.05) {
-            intensityFactor = 0.05;
-          }
-          intensityFactor = min(1, intensityFactor * 1.2);
-          _onCursorMove(lastOffset);
-        } else {
-          _cancelVelocityTimer();
+    velocityTimer = Timer.periodic(AppConstants.fps60Offset, (_) {
+      if (intensityFactor < 1) {
+        if (intensityFactor <= 0.05) {
+          intensityFactor = 0.05;
         }
-      },
-    );
+        intensityFactor = min(1, intensityFactor * 1.2);
+        _onCursorMove(lastOffset);
+      } else {
+        _cancelVelocityTimer();
+      }
+    });
   }
 
   /// Animate the intensity factor to 0, to smoothly get back to the initial
@@ -143,17 +136,14 @@ class _CursorListenerState extends State<CursorListener> {
   Future<void> _onCursorExit() async {
     _cancelVelocityTimer();
 
-    velocityTimer = Timer.periodic(
-      AppConstants.fps60Offset,
-      (_) {
-        if (intensityFactor > 0.05) {
-          intensityFactor = max(0, intensityFactor * 0.95);
-          _onCursorMove(lastOffset);
-        } else {
-          _cancelVelocityTimer();
-        }
-      },
-    );
+    velocityTimer = Timer.periodic(AppConstants.fps60Offset, (_) {
+      if (intensityFactor > 0.05) {
+        intensityFactor = max(0, intensityFactor * 0.95);
+        _onCursorMove(lastOffset);
+      } else {
+        _cancelVelocityTimer();
+      }
+    });
   }
 
   /// Cancels the velocity timer.

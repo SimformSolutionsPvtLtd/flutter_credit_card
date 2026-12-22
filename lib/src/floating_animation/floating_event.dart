@@ -1,12 +1,7 @@
 import '../utils/enumerations.dart';
 
 class FloatingEvent {
-  const FloatingEvent({
-    required this.type,
-    this.x = 0,
-    this.y = 0,
-    this.z = 0,
-  });
+  const FloatingEvent({required this.type, this.x = 0, this.y = 0, this.z = 0});
 
   /// The event's [x], [y] and [z] values.
   ///

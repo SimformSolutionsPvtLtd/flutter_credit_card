@@ -29,11 +29,8 @@ class FloatingConfig {
   }
 
   @override
-  int get hashCode => Object.hash(
-        isGlareEnabled,
-        isShadowEnabled,
-        shadowConfig,
-      );
+  int get hashCode =>
+      Object.hash(isGlareEnabled, isShadowEnabled, shadowConfig);
 }
 
 class FloatingShadowConfig {

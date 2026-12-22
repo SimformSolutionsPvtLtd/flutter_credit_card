@@ -166,9 +166,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
   );
 
   late final TextEditingController _cardHolderNameController =
-      TextEditingController(
-    text: widget.cardHolderName,
-  );
+      TextEditingController(text: widget.cardHolderName);
 
   late final TextEditingController _cvvCodeController = MaskedTextController(
     mask: AppConstants.cvvMask,
@@ -212,11 +210,12 @@ class _CreditCardFormState extends State<CreditCardForm> {
                     ? null
                     : const <String>[AutofillHints.creditCardNumber],
                 autovalidateMode: widget.autovalidateMode,
-                validator: widget.cardNumberValidator ??
+                validator:
+                    widget.cardNumberValidator ??
                     (String? value) => Validators.cardNumberValidator(
-                          value,
-                          widget.numberValidationMessage,
-                        ),
+                      value,
+                      widget.numberValidationMessage,
+                    ),
               ),
             ),
           ),
@@ -242,13 +241,14 @@ class _CreditCardFormState extends State<CreditCardForm> {
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.next,
                       autofillHints: const <String>[
-                        AutofillHints.creditCardExpirationDate
+                        AutofillHints.creditCardExpirationDate,
                       ],
-                      validator: widget.expiryDateValidator ??
+                      validator:
+                          widget.expiryDateValidator ??
                           (String? value) => Validators.expiryDateValidator(
-                                value,
-                                widget.dateValidationMessage,
-                              ),
+                            value,
+                            widget.dateValidationMessage,
+                          ),
                     ),
                   ),
                 ),
@@ -273,14 +273,15 @@ class _CreditCardFormState extends State<CreditCardForm> {
                           ? TextInputAction.next
                           : TextInputAction.done,
                       autofillHints: const <String>[
-                        AutofillHints.creditCardSecurityCode
+                        AutofillHints.creditCardSecurityCode,
                       ],
                       onChanged: _onCvvChange,
-                      validator: widget.cvvValidator ??
+                      validator:
+                          widget.cvvValidator ??
                           (String? value) => Validators.cvvValidator(
-                                value,
-                                widget.cvvValidationMessage,
-                              ),
+                            value,
+                            widget.cvvValidationMessage,
+                          ),
                     ),
                   ),
                 ),
@@ -356,8 +357,9 @@ class _CreditCardFormState extends State<CreditCardForm> {
 
   void _onExpiryDateChange(String value) {
     final String expiry = _expiryDateController.text;
-    _expiryDateController.text =
-        expiry.startsWith(RegExp('[2-9]')) ? '0$expiry' : expiry;
+    _expiryDateController.text = expiry.startsWith(RegExp('[2-9]'))
+        ? '0$expiry'
+        : expiry;
     setState(() {
       creditCardModel.expiryDate = expiryDate = expiry;
       onCreditCardModelChange(creditCardModel);
@@ -373,8 +375,8 @@ class _CreditCardFormState extends State<CreditCardForm> {
 
   void _onCardHolderNameChange(String value) {
     setState(() {
-      creditCardModel.cardHolderName =
-          cardHolderName = _cardHolderNameController.text;
+      creditCardModel.cardHolderName = cardHolderName =
+          _cardHolderNameController.text;
       onCreditCardModelChange(creditCardModel);
     });
   }

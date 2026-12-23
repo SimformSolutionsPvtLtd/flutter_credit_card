@@ -3,17 +3,18 @@ import UIKit
 import CoreMotion
 
 internal class GyroscopeStreamHandler: NSObject, FlutterStreamHandler {
-    private var motionManager: CMMotionManager?
+    private let motionManager: CMMotionManager
 
     init(motionManager: CMMotionManager) {
         self.motionManager = motionManager
         // Gyroscope event interval set to 60 fps, specified in seconds.
-        self.motionManager!.gyroUpdateInterval = 0.016666
+        self.motionManager.gyroUpdateInterval = 0.016666
         super.init()
     }
 
     public func onListen(withArguments arguments: Any?, eventSink sink: @escaping FlutterEventSink) -> FlutterError? {
-        motionManager?.startGyroUpdates(to: OperationQueue()){ (gyroData, error) in
+        // Flutter requires platform channel messages to be sent on the main thread.
+        motionManager.startGyroUpdates(to: .main) { (gyroData, error) in
             if let rotationRate = gyroData?.rotationRate {
                 sink(GyroscopeStreamHandler.processForOrientation(rotationRate))
             }
@@ -22,8 +23,7 @@ internal class GyroscopeStreamHandler: NSObject, FlutterStreamHandler {
     }
 
     public func onCancel(withArguments arguments: Any?) -> FlutterError? {
-        motionManager?.stopGyroUpdates()
-        motionManager = nil
+        motionManager.stopGyroUpdates()
         return nil
     }
     

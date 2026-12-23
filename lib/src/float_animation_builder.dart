@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import 'floating_animation/floating_event.dart';
 import 'utils/typedefs.dart';

@@ -14,13 +14,14 @@ publish_to: none
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.11.0
+  sdk: ^3.13.0
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_credit_card:
     path: ../
+  material_ui: ^1.0.0
 
 
 dev_dependencies:

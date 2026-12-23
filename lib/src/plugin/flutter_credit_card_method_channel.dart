@@ -1,11 +1,11 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 
 import '../floating_animation/floating_event.dart';
 import '../utils/constants.dart';
 import '../utils/enumerations.dart';
 import 'flutter_credit_card_platform_interface.dart';
+import 'mobile_platform_web.dart'
+    if (dart.library.io) 'mobile_platform_io.dart';
 
 /// An implementation of [FlutterCreditCardPlatform] that uses method channels.
 class MethodChannelFlutterCreditCard extends FlutterCreditCardPlatform {
@@ -50,7 +50,7 @@ class MethodChannelFlutterCreditCard extends FlutterCreditCardPlatform {
       AppConstants.gyroEventChannelName,
     );
 
-    if (Platform.isIOS || Platform.isAndroid) {
+    if (isMobilePlatform) {
       _isGyroscopeAvailable =
           await _methodChannel!.invokeMethod<dynamic>(
             AppConstants.isGyroAvailableMethod,

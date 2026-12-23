@@ -1,7 +1,7 @@
 import 'package:example/app_colors.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_credit_card/flutter_credit_card.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MySample());
 
@@ -126,8 +126,9 @@ class MySampleState extends State<MySample> {
                           ? 'assets/card_bg.png'
                           : null,
                       isSwipeGestureEnabled: true,
-                      onCreditCardWidgetChange:
-                          (CreditCardBrand creditCardBrand) {},
+                      onCreditCardWidgetChange: (
+                        CreditCardBrand creditCardBrand,
+                      ) {},
                       customCardTypeIcons: <CustomCardTypeIcon>[
                         CustomCardTypeIcon(
                           cardType: CardType.mastercard,

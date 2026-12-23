@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_credit_card/src/utils/constants.dart';
+import 'package:material_ui/material_ui.dart';
 
 class InputConfiguration {
   /// Provides [InputDecoration] and [TextStyle] to [CreditCardForm]'s [TextField].

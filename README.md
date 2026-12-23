@@ -45,16 +45,20 @@ A Flutter package allows you to easily implement the Credit card's UI easily wit
 
 | Requirement | Minimum |
 |-------------|---------|
-| Flutter     | 3.41.0  |
-| Dart        | 3.11.0  |
-| iOS         | 13.0    |
+| Flutter     | 3.47.0  |
+| Dart        | 3.13.0  |
+| iOS         | 15.0    |
 
 Swift Package Manager is supported on iOS. CocoaPods continues to work.
 
 ## Migration guide for Version 5.x.x
-- Upgrade to Flutter 3.41.0 or newer (Dart 3.11.0).
-- Raise your iOS deployment target to 13.0 (`platform :ios, '13.0'` in `ios/Podfile`).
-- No Dart API changes. Apps using the generated plugin registrant need no native changes.
+- Upgrade to Flutter 3.47.0 or newer (Dart 3.13.0).
+- **Migrate your app to `material_ui`.** This is required to use `CreditCardForm`, which throws errors in apps whose `MaterialApp` and `Scaffold` still come from `package:flutter/material.dart`.
+  - Add `material_ui` to your app's `pubspec.yaml`.
+  - Import `package:material_ui/material_ui.dart` instead of `package:flutter/material.dart`, including where you create your `MaterialApp`, `Scaffold` and `Theme`, and the `InputDecoration`s you pass to `InputConfiguration`.
+  - `CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
+- Raise your iOS deployment target to 15.0 (`platform :ios, '15.0'` in `ios/Podfile`).
+- No other Dart API changes. Apps using the generated plugin registrant need no native changes.
 
 ## Migration guide for Version 4.x.x
 - The `themeColor`, `textColor`, and `cursorColor` properties have been removed from `CreditCardForm` due to changes in how it detects and applies application themes. Please check out the example app to learn how to apply those using `Theme`.

@@ -1,8 +1,9 @@
 # [5.0.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/5.0.0)
 
-- **Breaking:** Minimum supported Flutter version is now 3.41.0, required for Swift Package Manager support.
-- **Breaking:** Minimum supported Dart version is now 3.11.0.
-- **Breaking:** Minimum supported iOS version is now 13.0.
+- **Breaking:** Minimum supported Flutter version is now 3.47.0, required by `material_ui`.
+- **Breaking:** Minimum supported Dart version is now 3.13.0.
+- **Breaking:** Use the `material_ui` package instead of the `flutter/material.dart` import deprecated in Flutter 3.47. Apps that use `CreditCardForm` must migrate to `material_ui`, including their `MaterialApp`, `Scaffold` and any `InputDecoration` passed to `InputConfiguration`. Otherwise the form throws errors.
+- **Breaking:** Minimum supported iOS version is now 15.0, required by Flutter 3.47.
 - Added Swift Package Manager (SPM) support for iOS. CocoaPods remains supported.
 
 # [4.1.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/4.1.0)

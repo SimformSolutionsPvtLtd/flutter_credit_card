@@ -62,6 +62,8 @@ build/
 **/ios/Flutter/app.flx
 **/ios/Flutter/app.zip
 **/ios/Flutter/flutter_assets/
+**/ios/Flutter/ephemeral/
+**/ios/Flutter/Flutter.podspec
 **/ios/ServiceDefinitions.json
 **/ios/Runner/GeneratedPluginRegistrant.*
 ios/.generated/
@@ -77,3 +79,7 @@ ios/.generated/
 .idea/instapk.xml
 instapk.log*
 pubspec.lock
+
+# Swift Package Manager
+.build/
+.swiftpm/

@@ -46,12 +46,13 @@ A Flutter package allows you to easily implement the Credit card's UI easily wit
 | Requirement | Minimum |
 |-------------|---------|
 | Flutter     | 3.41.0  |
+| Dart        | 3.11.0  |
 | iOS         | 13.0    |
 
 Swift Package Manager is supported on iOS. CocoaPods continues to work.
 
 ## Migration guide for Version 5.x.x
-- Upgrade to Flutter 3.41.0 or newer.
+- Upgrade to Flutter 3.41.0 or newer (Dart 3.11.0).
 - Raise your iOS deployment target to 13.0 (`platform :ios, '13.0'` in `ios/Podfile`).
 - No Dart API changes. Apps using the generated plugin registrant need no native changes.
 

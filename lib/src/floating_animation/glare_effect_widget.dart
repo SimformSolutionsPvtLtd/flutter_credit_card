@@ -42,7 +42,7 @@ class GlareEffectWidget extends StatelessWidget {
                 ),
               ),
             ),
-          )
+          ),
       ],
     );
   }

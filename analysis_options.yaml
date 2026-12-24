@@ -20,6 +20,10 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
   errors:
     # treat missing required parameters as a warning (not a hint)
     missing_required_param: warning

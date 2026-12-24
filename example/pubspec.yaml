@@ -38,6 +38,12 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # The iOS project uses Swift Package Manager, so it must be on even if it is
+  # turned off in the global Flutter config.
+  config:
+    enable-swift-package-manager: true
+
   assets:
     - assets/
   # To add assets to your application, add an assets section, like this:

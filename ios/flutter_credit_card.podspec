@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'flutter_credit_card'
-  s.version          = '0.0.1'
+  s.version          = '5.0.0'
   s.summary          = 'Flutter Credit Card Widget Plugin Package'
   s.description      = <<-DESC
 A Credit Card widget package with support of entering card details, and animations like card flip

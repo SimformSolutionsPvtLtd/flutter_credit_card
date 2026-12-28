@@ -23,34 +23,69 @@ your Flutter applications.
 - Form validation
 - Highly customizable appearance
 
+# Requirements
+
+| Requirement | Minimum |
+|-------------|---------|
+| Flutter     | 3.47.0  |
+| Dart        | 3.13.0  |
+| iOS         | 15.0    |
+| Android     | API 24  |
+
+Swift Package Manager is supported on iOS. CocoaPods continues to work.
+
 # Installation
 
 Follow these steps to add the Flutter Credit Card package to your project:
 
-## 1. Add dependency to `pubspec.yaml`
+## 1. Add dependencies to `pubspec.yaml`
 
 Get the latest version from the 'Installing' tab on [pub.dev](https://pub.dev/packages/flutter_credit_card/install)
 
 ```yaml
 dependencies:
   flutter_credit_card: <latest_version>
+  material_ui: ^1.0.0
 ```
 
-## 2. Run flutter packages get
+`CreditCardForm` requires your app to use [material_ui](https://pub.dev/packages/material_ui) instead of
+`package:flutter/material.dart`. See the [Version 5.x.x migration guide](#migration-guide-for-version-5xx).
+
+## 2. Run flutter pub get
 
 ```bash
 flutter pub get
 ```
 
-## 3. Import the package
+## 3. Import the packages
 
 ```dart
 import 'package:flutter_credit_card/flutter_credit_card.dart';
+import 'package:material_ui/material_ui.dart';
 ```
 
 Now you're ready to use the Flutter Credit Card package in your project!
 
 # Migration Guides
+
+## Migration guide for Version 5.x.x
+
+- Upgrade to Flutter 3.47.0 or newer (Dart 3.13.0).
+- **Migrate your app to `material_ui`.** This is required to use `CreditCardForm`, which throws errors in apps whose `MaterialApp` and `Scaffold` still come from `package:flutter/material.dart`.
+  - Add `material_ui` to your app's `pubspec.yaml`.
+  - Import `package:material_ui/material_ui.dart` instead of `package:flutter/material.dart`, including where you create your `MaterialApp`, `Scaffold` and `Theme`, and the `InputDecoration`s you pass to `InputConfiguration`.
+  - `CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
+- Raise your iOS deployment target to 15.0 (`platform :ios, '15.0'` in `ios/Podfile`).
+- Set your Android `minSdk` to 24 or higher.
+- No other Dart API changes. Apps using the generated plugin registrant need no native changes.
+
+```dart
+// Before
+import 'package:flutter/material.dart';
+
+// After
+import 'package:material_ui/material_ui.dart';
+```
 
 ## Migration guide for Version 4.x.x
 
@@ -115,9 +150,15 @@ After (version 4.x.x):
 ```dart
 Theme(
   data: ThemeData(
-    primaryColor: Colors.blue,
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.blue,
+      primary: Colors.blue,
+    ),
     textTheme: TextTheme(
-      bodyText1: TextStyle(color: Colors.black),
+      bodyLarge: TextStyle(color: Colors.black),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: Colors.red,
     ),
   ),
   child: CreditCardForm(
@@ -169,14 +210,17 @@ Theme(
 )
 ```
 
-## Handling Theme and Cursor Color
+### Handling Theme and Cursor Color
 
-In version 4.x.x, you should use Flutter's theming system to handle colors:
+From version 4.x.x onwards, you should use Flutter's theming system to handle colors:
 
 ```dart
 Theme(
   data: ThemeData(
-    primaryColor: Colors.blue,        // Used for focus and active states
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: Colors.blue,
+      primary: Colors.blue,           // Used for focus and active states
+    ),
     inputDecorationTheme: InputDecorationTheme(
       focusedBorder: OutlineInputBorder(
         borderSide: BorderSide(color: Colors.blue),
@@ -248,6 +292,11 @@ CreditCardForm(
 For a complete basic example, combine both widgets:
 
 ```dart
+import 'package:flutter_credit_card/flutter_credit_card.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() => runApp(MaterialApp(home: CreditCardPage()));
+
 class CreditCardPage extends StatefulWidget {
   @override
   _CreditCardPageState createState() => _CreditCardPageState();
@@ -365,6 +414,20 @@ CreditCardWidget(
   // Custom labels
   labelCardHolder: 'CARD OWNER',
   labelValidThru: 'VALID\nUNTIL',
+  labelExpiredDate: 'MM/YY',
+),
+```
+
+### Card Type
+
+The card type is detected from the card number. Set `cardType` to override it:
+
+```dart
+CreditCardWidget(
+  // Required parameters
+  // ...
+
+  cardType: CardType.mastercard,
 ),
 ```
 
@@ -375,8 +438,8 @@ CreditCardWidget(
   // Required parameters
   // ...
   
-  customCardTypeIcons: <CustomCardTypeIcons>[
-    CustomCardTypeIcons(
+  customCardTypeIcons: <CustomCardTypeIcon>[
+    CustomCardTypeIcon(
       cardType: CardType.mastercard,
       cardImage: Image.asset(
         'assets/mastercard.png',
@@ -384,7 +447,7 @@ CreditCardWidget(
         width: 48,
       ),
     ),
-    CustomCardTypeIcons(
+    CustomCardTypeIcon(
       cardType: CardType.visa,
       cardImage: Image.asset(
         'assets/visa.png',
@@ -437,6 +500,8 @@ CreditCardWidget(
 
 ## Floating Card Effect
 
+> Note: The floating card animation is currently not supported in mobile browsers.
+
 ### Default Floating Configuration
 
 ```dart
@@ -461,7 +526,7 @@ CreditCardWidget(
     isShadowEnabled: true,
     shadowConfig: FloatingShadowConfig(
       offset: Offset(10, 10),
-      color: Colors.black.withOpacity(0.5),
+      color: Colors.black.withValues(alpha: 0.5),
       blurRadius: 15,
     ),
   ),
@@ -506,6 +571,39 @@ CreditCardForm(
     // Add more validation logic
     return null;
   },
+),
+```
+
+### Validation Messages
+
+To keep the built-in validation and change only the error text:
+
+```dart
+CreditCardForm(
+  // Required parameters
+  // ...
+
+  cvvValidationMessage: 'Please input a valid CVV',
+  dateValidationMessage: 'Please input a valid date',
+  numberValidationMessage: 'Please input a valid number',
+),
+```
+
+These messages are not used for a field that has a custom validator.
+
+### Form Field Keys
+
+Pass a `GlobalKey<FormFieldState<String>>` to access the state of an individual field:
+
+```dart
+CreditCardForm(
+  // Required parameters
+  // ...
+
+  cardNumberKey: cardNumberKey,
+  expiryDateKey: expiryDateKey,
+  cvvCodeKey: cvvCodeKey,
+  cardHolderKey: cardHolderKey,
 ),
 ```
 
@@ -587,8 +685,11 @@ CreditCardForm(
   
   // Form completion callback
   onFormComplete: () {
-    // Callback executed when all fields are valid
-    print('Form is complete');
+    // Called when the user submits the last field. The form is not
+    // validated automatically, so validate it here if needed.
+    if (formKey.currentState?.validate() ?? false) {
+      print('Form is valid');
+    }
   },
 ),
 ```
@@ -600,10 +701,9 @@ CreditCardForm(
 
 ## Main Contributors
 
-| ![img](https://avatars.githubusercontent.com/u/63042002?s=200) | ![img](https://avatars.githubusercontent.com/u/97207242?s=200) |    ![img](https://avatars.githubusercontent.com/u/56400956?s=200)     |   ![img](https://avatars.githubusercontent.com/u/41247722?s=200)   |
-|:--------------------------------------------------------------:|:--------------------------------------------------------------:|:---------------------------------------------------------------------:|:----------------------------------------------------------------:|
-|   [Shweta Chauhan](https://github.com/shwetachauhan-simform)   |        [Kavan Trivedi](https://github.com/kavantrivedi)        |          [Ujas Majithiya](https://github.com/Ujas-Majithiya)          |  [Aditya Chavda](https://github.com/aditya-chavda)           |
-
+| ![Vatsal Tanna](https://avatars.githubusercontent.com/u/25323183?s=200) | ![Sanket Kachchela](https://avatars.githubusercontent.com/u/20923896?s=200) | ![Shweta Chauhan](https://avatars.githubusercontent.com/u/63042002?s=200) | ![Kavan Trivedi](https://avatars.githubusercontent.com/u/97207242?s=200) | ![Ujas Majithiya](https://avatars.githubusercontent.com/u/56400956?s=200) | ![Aditya Chavda](https://avatars.githubusercontent.com/u/41247722?s=200) | ![Sahil Totala](https://avatars.githubusercontent.com/u/81063988?s=200) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| [Vatsal Tanna](https://github.com/vatsaltanna) | [Sanket Kachchela](https://github.com/SanketKachhela) | [Shweta Chauhan](https://github.com/shwetachauhan-simform) | [Kavan Trivedi](https://github.com/kavantrivedi) | [Ujas Majithiya](https://github.com/Ujas-Majithiya) | [Aditya Chavda](https://github.com/aditya-chavda) | [Sahil Totala](https://github.com/Flamingloon) |
 
 ## How to Contribute
 

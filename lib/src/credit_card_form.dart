@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../flutter_credit_card.dart';
+import 'card_number_controller.dart';
 import 'masked_text_controller.dart';
 import 'utils/constants.dart';
 import 'utils/helpers.dart';
@@ -155,8 +156,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
   late final CCModelChangeCallback onCreditCardModelChange =
       widget.onCreditCardModelChange;
 
-  late final MaskedTextController _cardNumberController = MaskedTextController(
-    mask: AppConstants.cardNumberMask,
+  late final CardNumberController _cardNumberController = CardNumberController(
     text: widget.cardNumber,
   );
 

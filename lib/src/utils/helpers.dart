@@ -55,6 +55,21 @@ CardType detectCCType(String cardNumber) {
   return CardType.otherBrand;
 }
 
+/// Returns the input mask for the [cardNumber] based on its detected
+/// [CardType]. Verve cards can have up to 19 digits, others up to 16.
+///
+/// The [cardNumber] must only contain digits.
+String getCardNumberMask(String cardNumber) {
+  // Only the prefix is needed. Pasted text can be too long to parse.
+  final String prefix = cardNumber.length > AppConstants.maxCardPrefixLength
+      ? cardNumber.substring(0, AppConstants.maxCardPrefixLength)
+      : cardNumber;
+
+  return detectCCType(prefix) == CardType.verve
+      ? AppConstants.verveCardNumberMask
+      : AppConstants.cardNumberMask;
+}
+
 /// Returns the icon for the card type if detected else will return a
 /// [SizedBox].
 Widget getCardTypeImage({

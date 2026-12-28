@@ -1,9 +1,19 @@
+import 'constants.dart';
+import 'helpers.dart';
+
 class Validators {
   const Validators._();
 
   static String? cardNumberValidator(String? value, String errorMsg) {
     // Validate less that 13 digits +3 white spaces
-    return (value?.isEmpty ?? true) || (value?.length ?? 16) < 16
+    if (value == null || value.isEmpty || value.length < 16) {
+      return errorMsg;
+    }
+
+    // While editing, the field can hold more digits than the detected card
+    // type allows. Deleting the extra digits can leave a space at the end.
+    final String digits = value.replaceAll(AppConstants.nonDigitRegex, '');
+    return value.trimRight().length > getCardNumberMask(digits).length
         ? errorMsg
         : null;
   }

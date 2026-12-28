@@ -15,6 +15,14 @@ class AppConstants {
   static const String fourX = 'XXXX';
   static const String sixteenX = 'XXXX XXXX XXXX XXXX';
   static const String cardNumberMask = '0000 0000 0000 0000';
+  static const String verveCardNumberMask = '0000 0000 0000 0000 000';
+
+  /// Maximum number of digits in the prefixes of [cardNumPatterns].
+  static const int maxCardPrefixLength = 6;
+
+  /// Matches every character that is not a digit.
+  static final RegExp nonDigitRegex = RegExp('[^0-9]');
+
   static const String expiryDateMask = '00/00';
   static const String cvvMask = '0000';
   static const String cvv = 'CVV';
@@ -88,6 +96,7 @@ class AppConstants {
           <int?>[650405, 650439]: CardType.elo,
           <int?>[650035, 650051]: CardType.elo,
           <int?>[650031, 650033]: CardType.elo,
+          <int?>[650002, 650027]: CardType.verve,
           <int?>[65, null]: CardType.discover,
           <int?>[644, 649]: CardType.discover,
           <int?>[636368, null]: CardType.elo,
@@ -102,7 +111,9 @@ class AppConstants {
         5: <List<int?>, CardType>{
           <int?>[51, 55]: CardType.mastercard,
           <int?>[509000, 509999]: CardType.elo,
+          <int?>[507865, 507964]: CardType.verve,
           <int?>[506699, 506778]: CardType.elo,
+          <int?>[506099, 506198]: CardType.verve,
           <int?>[504175, null]: CardType.elo,
         },
         4: <List<int?>, CardType>{

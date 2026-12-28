@@ -523,10 +523,15 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
           const SizedBox(height: 10),
           Expanded(
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 16),
-              child: Text(
-                widget.cardNumber.isEmpty ? AppConstants.sixteenX : number,
-                style: widget.textStyle ?? defaultTextStyle,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.topStart,
+                child: Text(
+                  widget.cardNumber.isEmpty ? AppConstants.sixteenX : number,
+                  maxLines: 1,
+                  style: widget.textStyle ?? defaultTextStyle,
+                ),
               ),
             ),
           ),

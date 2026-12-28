@@ -547,7 +547,9 @@ CreditCardForm(
     if (cardNumber == null || cardNumber.isEmpty) {
       return 'Please enter card number';
     }
-    // Add more validation logic
+    // Add more validation logic, including a length check. After a Verve number
+    // is entered, the field accepts up to 19 digits until it is cleared, even
+    // if the number is changed to another card type.
     return null; // Return null for valid input
   },
   expiryDateValidator: (String? expiryDate) {

@@ -9,6 +9,7 @@ enum CardType {
   elo,
   hipercard,
   mir,
+  verve,
 }
 
 /// The type of floating event.

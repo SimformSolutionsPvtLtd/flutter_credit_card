@@ -1,0 +1,3 @@
+# Loaded from GitHub by the README and docs, so not needed in the package.
+# Kept here because a root .pubignore would replace the root .gitignore.
+*

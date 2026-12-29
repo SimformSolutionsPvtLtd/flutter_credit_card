@@ -23,6 +23,8 @@ jobs:
         run: flutter packages get
       - name: Code Formatting
         run: dart format --set-exit-if-changed .
+      - name: Analyze
+        run: flutter analyze
       - name: Run Tests
         run: flutter test
       - name: Check Publish Warnings

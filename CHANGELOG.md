@@ -8,7 +8,7 @@
 - Fixed Android build failure caused by an outdated `compileSdk`, now raised to 36 [#193](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/193), [#200](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/200).
 - Migrated the Android plugin to built-in Kotlin [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199).
 - Added support for web builds compiled to WebAssembly (WASM).
-- Added Swift Package Manager (SPM) support for iOS. CocoaPods remains supported.
+- Added Swift Package Manager (SPM) support for iOS [#197](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/197). CocoaPods remains supported.
 - Fixed the floating card not following the device's tilt on iOS [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
 - Fixed removing or disabling a card stopping the tilt effect of the other floating cards [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
 - **Breaking:** Added `CardType.verve`. Apps with an exhaustive `switch` over `CardType` must handle the new value. Card numbers starting with 650002–650027 are now detected as `CardType.verve` instead of `CardType.discover`, so they no longer show the Discover icon.

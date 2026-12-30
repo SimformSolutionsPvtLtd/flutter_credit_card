@@ -333,6 +333,20 @@ class _CreditCardFormState extends State<CreditCardForm> {
   }
 
   @override
+  void didUpdateWidget(covariant CreditCardForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // The focus node does not notify its listeners when its field is removed.
+    // The callback can rebuild the parent, so wait until this build is done.
+    if (oldWidget.enableCvv && !widget.enableCvv && isCvvFocused) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          textFieldFocusDidChange();
+        }
+      });
+    }
+  }
+
+  @override
   void dispose() {
     cardHolderNode.dispose();
     cvvFocusNode.dispose();

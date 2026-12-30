@@ -153,7 +153,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
   bool isCvvFocused = false;
 
   late final CreditCardModel creditCardModel;
-  late final CCModelChangeCallback onCreditCardModelChange =
+  CCModelChangeCallback get onCreditCardModelChange =>
       widget.onCreditCardModelChange;
 
   late final CardNumberController _cardNumberController = CardNumberController(

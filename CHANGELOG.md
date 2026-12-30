@@ -5,6 +5,10 @@
 - **Breaking:** Use the `material_ui` package instead of the `flutter/material.dart` import deprecated in Flutter 3.47. Apps that use `CreditCardForm` must migrate to `material_ui`, including their `MaterialApp`, `Scaffold` and any `InputDecoration` passed to `InputConfiguration`. Otherwise the form throws errors.
 - **Breaking:** Minimum supported iOS version is now 15.0, required by Flutter 3.47.
 - **Breaking:** Minimum supported Android version is now 7.0 (API 24), Flutter's own default minimum.
+- Fixed `CreditCardForm` showing or reporting a wrong expiry date when a date without a leading zero or with a four-digit year, like `5/30` or `05/2030`, is pasted, autofilled or passed as the initial `expiryDate`.
+- The `expiryDate` of `CreditCardForm` must start with the month. For December 2028, pass `12/28`. Other formats, like `28/12`, are rejected by the default validator.
+- When a user types an expiry month from 2 to 9, `onCreditCardModelChange` now receives it with the leading zero that the field shows. For example, typing `5` reports `05` instead of `5`.
+- Deleting the second digit of the expiry month, or the whole month, now clears the year instead of moving it into the month.
 - Fixed Android build failure caused by an outdated `compileSdk`, now raised to 36 [#193](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/193), [#200](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/200).
 - Migrated the Android plugin to built-in Kotlin [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199).
 - Added support for web builds compiled to WebAssembly (WASM).

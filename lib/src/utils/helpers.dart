@@ -121,3 +121,74 @@ class UpperCaseTextFormatter extends TextInputFormatter {
     );
   }
 }
+
+/// Matches the start of an expiry date whose month has only one digit, like
+/// `5/30`, `5`, `530` and `52030`, up to that digit.
+final RegExp _oneDigitMonthRegex = RegExp(
+  r'^[^0-9]*(?=[1-9][^0-9]|[2-9](?:(?:20)?[0-9]{2})?[^0-9]*$)',
+);
+
+/// Prepares an [expiryDate] for the `MM/YY` mask of the field, which only keeps
+/// the first four digits.
+///
+/// Adds the leading zero to the month, so `5/30` does not become `53/0`, and
+/// shortens a four-digit year, so `05/2030` does not become `05/20`. The month
+/// has to come first. Other dates, like `28/12`, are not changed, so that the
+/// validator can reject them.
+String normalizeExpiryDate(String expiryDate) => _shortenYear(
+  // Characters before the month, like spaces, are replaced by the zero.
+  expiryDate.replaceFirst(_oneDigitMonthRegex, '0'),
+);
+
+String _shortenYear(String expiryDate) => expiryDate.replaceFirstMapped(
+  RegExp(r'^([^0-9]*[0-9]{2}[^0-9]*)20(?=[0-9]{2}[^0-9]*$)'),
+  (Match match) => match[1]!,
+);
+
+/// Applies [normalizeExpiryDate] before the mask of the field is applied.
+///
+/// An invalid month is not changed, so that the validator can report it.
+class ExpiryDateFormatter extends TextInputFormatter {
+  const ExpiryDateFormatter();
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final String oldText = oldValue.text;
+    final String newText = newValue.text;
+
+    // The whole month was deleted, like when changing 12/29 to 11/29. The mask
+    // would move the year into the month, so clear the field.
+    if (oldText.length - newText.length >= 2 &&
+        newValue.selection.end == 0 &&
+        oldText.endsWith(newText)) {
+      return _valueOf('');
+    }
+
+    // A digit of the month was deleted, like when changing 12/30 to 11/30. The
+    // mask would move the year into the month, so only keep the other digit.
+    if (newText.length < oldText.length &&
+        (newText.startsWith(RegExp('0[^0-9]')) ||
+            (newText.startsWith(RegExp('[01]')) &&
+                newValue.selection.end == 1))) {
+      return _valueOf(newText[0]);
+    }
+
+    // A month with two digits is complete, so typing the 1 of 28/12 after it
+    // does not make it 02/81.
+    final bool isMonthComplete =
+        oldText.startsWith(RegExp('[0-9]{2}')) && newText.startsWith(oldText);
+    final String text = isMonthComplete
+        ? _shortenYear(newText)
+        : normalizeExpiryDate(newText);
+
+    return text == newText ? newValue : _valueOf(text);
+  }
+
+  TextEditingValue _valueOf(String text) => TextEditingValue(
+    text: text,
+    selection: TextSelection.collapsed(offset: text.length),
+  );
+}

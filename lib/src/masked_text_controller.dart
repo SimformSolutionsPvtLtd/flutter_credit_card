@@ -16,6 +16,9 @@ class MaskedTextController extends TextEditingController {
       } else {
         updateText(_lastUpdatedText);
       }
+      if (selection.isCollapsed) {
+        lastCursor = selection.end;
+      }
     });
 
     updateText(text);
@@ -32,11 +35,41 @@ class MaskedTextController extends TextEditingController {
 
   String _lastUpdatedText = '';
 
+  /// The position of the cursor before the latest change, or before the text
+  /// was selected.
+  ///
+  /// On iOS, backspace and forward delete can both select the character before
+  /// they remove it. Then only this position tells them apart.
+  int lastCursor = -1;
+
   void updateText(String text) {
-    if (text.isNotEmpty) {
-      this.text = _applyMask(mask, text);
+    final String maskedText = _applyMask(mask, text);
+
+    if (text == this.text && text != maskedText && selection.isValid) {
+      // Keep the cursor after the same character. The mask can add or remove
+      // characters before it, so apply it to that part of the text as well.
+      final String textBeforeCursor = text.substring(0, selection.end);
+      int cursor = _applyMask(mask, textBeforeCursor).length;
+
+      // The mask added back a space or slash that forward delete removed. Only
+      // backspace moves the cursor itself, so move it over the character here.
+      final bool isForwardDelete =
+          maskedText == _lastUpdatedText &&
+          text.length < maskedText.length &&
+          lastCursor == selection.end;
+      if (isForwardDelete) {
+        while (cursor < maskedText.length &&
+            !translator.containsKey(mask[cursor])) {
+          cursor++;
+        }
+      }
+
+      value = TextEditingValue(
+        text: maskedText,
+        selection: TextSelection.collapsed(offset: cursor),
+      );
     } else {
-      this.text = '';
+      this.text = maskedText;
     }
 
     _lastUpdatedText = this.text;

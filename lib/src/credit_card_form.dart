@@ -177,6 +177,13 @@ class _CreditCardFormState extends State<CreditCardForm> {
   final FocusNode expiryDateNode = FocusNode();
   final FocusNode cardHolderNode = FocusNode();
 
+  /// Whether no other field is visible after the cvv, expiry date or card
+  /// number field.
+  bool get _isCvvLast => !widget.isHolderNameVisible;
+  bool get _isExpiryDateLast => !widget.enableCvv && _isCvvLast;
+  bool get _isCardNumberLast =>
+      !widget.isExpiryDateVisible && _isExpiryDateLast;
+
   @override
   void initState() {
     super.initState();
@@ -200,12 +207,13 @@ class _CreditCardFormState extends State<CreditCardForm> {
                 obscureText: widget.obscureNumber,
                 controller: _cardNumberController,
                 onChanged: _onCardNumberChange,
-                onEditingComplete: () =>
-                    FocusScope.of(context).requestFocus(expiryDateNode),
+                onEditingComplete: _onCardNumberEditComplete,
                 decoration: widget.inputConfiguration.cardNumberDecoration,
                 style: widget.inputConfiguration.cardNumberTextStyle,
                 keyboardType: TextInputType.number,
-                textInputAction: TextInputAction.next,
+                textInputAction: _isCardNumberLast
+                    ? TextInputAction.done
+                    : TextInputAction.next,
                 autofillHints: widget.disableCardNumberAutoFillHints
                     ? null
                     : const <String>[AutofillHints.creditCardNumber],
@@ -235,14 +243,15 @@ class _CreditCardFormState extends State<CreditCardForm> {
                       inputFormatters: const <TextInputFormatter>[
                         ExpiryDateFormatter(),
                       ],
-                      onEditingComplete: () =>
-                          FocusScope.of(context).requestFocus(cvvFocusNode),
+                      onEditingComplete: _onExpiryDateEditComplete,
                       decoration:
                           widget.inputConfiguration.expiryDateDecoration,
                       style: widget.inputConfiguration.expiryDateTextStyle,
                       autovalidateMode: widget.autovalidateMode,
                       keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.next,
+                      textInputAction: _isExpiryDateLast
+                          ? TextInputAction.done
+                          : TextInputAction.next,
                       autofillHints: const <String>[
                         AutofillHints.creditCardExpirationDate,
                       ],
@@ -272,9 +281,9 @@ class _CreditCardFormState extends State<CreditCardForm> {
                       style: widget.inputConfiguration.cvvCodeTextStyle,
                       keyboardType: TextInputType.number,
                       autovalidateMode: widget.autovalidateMode,
-                      textInputAction: widget.isHolderNameVisible
-                          ? TextInputAction.next
-                          : TextInputAction.done,
+                      textInputAction: _isCvvLast
+                          ? TextInputAction.done
+                          : TextInputAction.next,
                       autofillHints: const <String>[
                         AutofillHints.creditCardSecurityCode,
                       ],
@@ -307,7 +316,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
                 autovalidateMode: widget.autovalidateMode,
                 textInputAction: TextInputAction.done,
                 autofillHints: const <String>[AutofillHints.creditCardName],
-                onEditingComplete: _onHolderNameEditComplete,
+                onEditingComplete: _completeForm,
                 textCapitalization: widget.isCardHolderNameUpperCase
                     ? TextCapitalization.characters
                     : TextCapitalization.none,
@@ -383,17 +392,34 @@ class _CreditCardFormState extends State<CreditCardForm> {
     });
   }
 
+  // Each of these moves the focus to the next field, or continues with the
+  // field after it if that one is hidden.
+
+  void _onCardNumberEditComplete() {
+    if (widget.isExpiryDateVisible) {
+      FocusScope.of(context).requestFocus(expiryDateNode);
+    } else {
+      _onExpiryDateEditComplete();
+    }
+  }
+
+  void _onExpiryDateEditComplete() {
+    if (widget.enableCvv) {
+      FocusScope.of(context).requestFocus(cvvFocusNode);
+    } else {
+      _onCvvEditComplete();
+    }
+  }
+
   void _onCvvEditComplete() {
     if (widget.isHolderNameVisible) {
       FocusScope.of(context).requestFocus(cardHolderNode);
     } else {
-      FocusScope.of(context).unfocus();
-      onCreditCardModelChange(creditCardModel);
-      widget.onFormComplete?.call();
+      _completeForm();
     }
   }
 
-  void _onHolderNameEditComplete() {
+  void _completeForm() {
     FocusScope.of(context).unfocus();
     onCreditCardModelChange(creditCardModel);
     widget.onFormComplete?.call();

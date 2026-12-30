@@ -15,6 +15,7 @@
 - Added support for web builds compiled to WebAssembly (WASM).
 - Added Swift Package Manager (SPM) support for iOS [#197](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/197). CocoaPods remains supported.
 - Fixed the floating card not following the device's tilt on iOS [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
+- Fixed the keyboard's Next action in `CreditCardForm` when the next field is hidden. It now moves to the next visible field, or completes the form and calls `onFormComplete` if there is none.
 - Fixed removing or disabling a card stopping the tilt effect of the other floating cards [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
 - Fixed `CreditCardWidget` throwing a `FormatException` for masked or hyphenated card numbers, like `**** 4242` or `4111-1111-1111-1111`, when `cardType` is not set [#135](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/135).
 - **Breaking:** Added `CardType.verve`. Apps with an exhaustive `switch` over `CardType` must handle the new value. Card numbers starting with 650002–650027 are now detected as `CardType.verve` instead of `CardType.discover`, so they no longer show the Discover icon.

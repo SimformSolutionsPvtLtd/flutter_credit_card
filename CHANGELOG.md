@@ -2,7 +2,7 @@
 
 - **Breaking:** Minimum supported Flutter version is now 3.47.0, required by `material_ui`.
 - **Breaking:** Minimum supported Dart version is now 3.13.0.
-- **Breaking:** Use the `material_ui` package instead of the `flutter/material.dart` import deprecated in Flutter 3.47. Apps that use `CreditCardForm` must migrate to `material_ui`, including their `MaterialApp`, `Scaffold` and any `InputDecoration` passed to `InputConfiguration`. Otherwise the form throws errors.
+- **Breaking:** Use the `material_ui` package instead of the `flutter/material.dart` import deprecated in Flutter 3.47. Apps that use `CreditCardForm` must migrate to `material_ui`, including their `MaterialApp`, `Scaffold` and any `InputDecoration` passed to `InputConfiguration`. Otherwise the form throws errors. Localized apps must also use the localization delegates of `material_ui`.
 - **Breaking:** Minimum supported iOS version is now 15.0, required by Flutter 3.47.
 - **Breaking:** Minimum supported Android version is now 7.0 (API 24), Flutter's own default minimum.
 - Fixed `CreditCardForm` showing or reporting a wrong expiry date when a date without a leading zero or with a four-digit year, like `5/30` or `05/2030`, is pasted, autofilled or passed as the initial `expiryDate`.

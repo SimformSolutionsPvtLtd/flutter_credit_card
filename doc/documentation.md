@@ -74,6 +74,7 @@ Now you're ready to use the Flutter Credit Card package in your project!
 - **Migrate your app to `material_ui`.** This is required to use `CreditCardForm`, which throws errors in apps whose `MaterialApp` and `Scaffold` still come from `package:flutter/material.dart`.
   - Add `material_ui` to your app's `pubspec.yaml`.
   - Import `package:material_ui/material_ui.dart` instead of `package:flutter/material.dart`, including where you create your `MaterialApp`, `Scaffold` and `Theme`, and the `InputDecoration`s you pass to `InputConfiguration`.
+  - If your app is localized, also switch to the localization delegates of `material_ui`. With the ones from `flutter_localizations`, `CreditCardForm` throws a "No MaterialLocalizations found" error in languages other than English. See [Localized apps](#localized-apps).
   - `CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
 - Raise your iOS deployment target to 15.0 (`platform :ios, '15.0'` in `ios/Podfile`).
 - Set your Android `minSdk` to 24 or higher.
@@ -85,6 +86,56 @@ import 'package:flutter/material.dart';
 
 // After
 import 'package:material_ui/material_ui.dart';
+```
+
+### Localized apps
+
+`material_ui` has its own `GlobalMaterialLocalizations`. Use it instead of the one from
+`package:flutter_localizations`. Its `delegates` also cover `cupertino_ui` and the widgets library,
+but not `package:flutter/cupertino.dart`. If some widgets or packages still use the
+`package:flutter` versions, wrap them in `MaterialUiCompatibilityBridge`.
+
+Remove the `flutter_localizations` import from the file with your `MaterialApp`, as importing both
+gives an `ambiguous_import` error:
+
+```dart
+// Before
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+MaterialApp(
+  localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  supportedLocales: const <Locale>[Locale('en'), Locale('de')],
+  // ...
+)
+
+// After
+import 'package:material_ui/material_ui.dart';
+
+MaterialApp(
+  localizationsDelegates: GlobalMaterialLocalizations.delegates,
+  supportedLocales: const <Locale>[Locale('en'), Locale('de')],
+  // ...
+)
+```
+
+If you use Flutter's `gen-l10n`, it depends on your Flutter version:
+
+- **Flutter 3.50.2 or newer:** keep passing `AppLocalizations.localizationsDelegates`. Run
+  `flutter gen-l10n` again after adding `material_ui` to your app's `dependencies`, so that the
+  generated code uses its delegates.
+- **Older versions:** the generated list contains the delegates from `flutter_localizations`. List
+  the delegates yourself:
+
+```dart
+localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+  AppLocalizations.delegate,
+  ...GlobalMaterialLocalizations.delegates,
+],
 ```
 
 ## Migration guide for Version 4.x.x

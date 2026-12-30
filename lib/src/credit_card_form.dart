@@ -162,7 +162,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
 
   late final TextEditingController _expiryDateController = MaskedTextController(
     mask: AppConstants.expiryDateMask,
-    text: widget.expiryDate,
+    text: normalizeExpiryDate(widget.expiryDate),
   );
 
   late final TextEditingController _cardHolderNameController =
@@ -232,6 +232,9 @@ class _CreditCardFormState extends State<CreditCardForm> {
                       controller: _expiryDateController,
                       onChanged: _onExpiryDateChange,
                       focusNode: expiryDateNode,
+                      inputFormatters: const <TextInputFormatter>[
+                        ExpiryDateFormatter(),
+                      ],
                       onEditingComplete: () =>
                           FocusScope.of(context).requestFocus(cvvFocusNode),
                       decoration:
@@ -335,7 +338,10 @@ class _CreditCardFormState extends State<CreditCardForm> {
 
   void createCreditCardModel() {
     cardNumber = widget.cardNumber;
-    expiryDate = widget.expiryDate;
+    // A hidden field can not be edited, so keep the format that the app uses.
+    expiryDate = widget.isExpiryDateVisible
+        ? _expiryDateController.text
+        : widget.expiryDate;
     cardHolderName = widget.cardHolderName;
     cvvCode = widget.cvvCode;
 
@@ -356,12 +362,8 @@ class _CreditCardFormState extends State<CreditCardForm> {
   }
 
   void _onExpiryDateChange(String value) {
-    final String expiry = _expiryDateController.text;
-    _expiryDateController.text = expiry.startsWith(RegExp('[2-9]'))
-        ? '0$expiry'
-        : expiry;
     setState(() {
-      creditCardModel.expiryDate = expiryDate = expiry;
+      creditCardModel.expiryDate = expiryDate = _expiryDateController.text;
       onCreditCardModelChange(creditCardModel);
     });
   }

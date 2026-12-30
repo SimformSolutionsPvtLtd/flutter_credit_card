@@ -12,6 +12,7 @@
 - Fixed Android build failure caused by an outdated `compileSdk`, now raised to 36 [#193](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/193), [#200](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/200).
 - Fixed JCB (35) and Diners Club (36) card numbers being detected as American Express. They are now detected as `CardType.otherBrand`.
 - Migrated the Android plugin to built-in Kotlin [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199).
+- Fixed `CreditCardForm` calling the first `onCreditCardModelChange` it was given, even after a rebuild passes a new one.
 - Added support for web builds compiled to WebAssembly (WASM).
 - Added Swift Package Manager (SPM) support for iOS [#197](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/197). CocoaPods remains supported.
 - Fixed the floating card not following the device's tilt on iOS [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).

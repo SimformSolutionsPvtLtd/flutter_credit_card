@@ -10,6 +10,7 @@
 - When a user types an expiry month from 2 to 9, `onCreditCardModelChange` now receives it with the leading zero that the field shows. For example, typing `5` reports `05` instead of `5`.
 - Deleting the second digit of the expiry month, or the whole month, now clears the year instead of moving it into the month.
 - Fixed Android build failure caused by an outdated `compileSdk`, now raised to 36 [#193](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/193), [#200](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/200).
+- Fixed JCB (35) and Diners Club (36) card numbers being detected as American Express. They are now detected as `CardType.otherBrand`.
 - Migrated the Android plugin to built-in Kotlin [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199).
 - Added support for web builds compiled to WebAssembly (WASM).
 - Added Swift Package Manager (SPM) support for iOS [#197](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/197). CocoaPods remains supported.

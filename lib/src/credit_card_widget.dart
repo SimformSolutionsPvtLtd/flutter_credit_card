@@ -441,18 +441,17 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
 
     String number = widget.cardNumber;
     if (widget.obscureCardNumber) {
-      final String stripped = number.replaceAll(RegExp(r'[^\d]'), '');
+      final List<Match> digits = RegExp(r'\d').allMatches(number).toList();
+      final String stripped = digits.map((Match digit) => digit[0]).join();
       if (widget.obscureInitialCardNumber && stripped.length > 4) {
-        final String start = number
-            .substring(0, number.length - 5)
-            .trim()
-            .replaceAll(RegExp(r'\d'), '*');
+        final String start = _obscureDigits(
+          number.substring(0, digits[digits.length - 4].start),
+        );
         number = '$start ${stripped.substring(stripped.length - 4)}';
       } else if (stripped.length > 8) {
-        final String middle = number
-            .substring(4, number.length - 5)
-            .trim()
-            .replaceAll(RegExp(r'\d'), '*');
+        final String middle = _obscureDigits(
+          number.substring(digits[3].end, digits[digits.length - 4].start),
+        );
         number =
             '${stripped.substring(0, 4)} $middle ${stripped.substring(stripped.length - 4)}';
       }
@@ -469,6 +468,12 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
       ),
     );
   }
+
+  /// Replaces the digits in a part of the card number with stars, without the
+  /// separators around that part.
+  String _obscureDigits(String part) => part
+      .replaceAll(RegExp(r'^[\s.-]+|[\s.-]+$'), '')
+      .replaceAll(RegExp(r'\d'), '*');
 
   Widget _frontCardBackground({
     required String number,

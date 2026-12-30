@@ -23,6 +23,15 @@ class AppConstants {
   /// Matches every character that is not a digit.
   static final RegExp nonDigitRegex = RegExp('[^0-9]');
 
+  /// Matches the spaces and hyphens between the digits of a card number.
+  static final RegExp cardSeparatorRegex = RegExp(r'[\s-]');
+
+  /// Matches the leading digits that are needed to detect the card type, or an
+  /// empty string if there are none.
+  static final RegExp cardPrefixRegex = RegExp(
+    '^[0-9]{0,$maxCardPrefixLength}',
+  );
+
   static const String expiryDateMask = '00/00';
   static const String cvvMask = '0000';
   static const String cvv = 'CVV';

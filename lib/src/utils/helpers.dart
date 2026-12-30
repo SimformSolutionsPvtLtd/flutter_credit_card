@@ -8,17 +8,21 @@ import 'enumerations.dart';
 /// Uses the predefined prefixes from [AppConstants.cardNumPatterns] to match
 /// with the prefix of the [cardNumber] in order to detect the [CardType].
 /// Defaults to [CardType.otherBrand] if unable to detect a type.
+///
+/// Spaces and hyphens in the [cardNumber] are ignored. If it is masked, only
+/// the digits before the mask are used, so `4111 **** **** 1111` is detected
+/// but `**** 4242` is not.
 CardType detectCCType(String cardNumber) {
+  // Only the prefix is needed. The whole number can be too long to parse.
+  cardNumber = AppConstants.cardPrefixRegex.stringMatch(
+    cardNumber.replaceAll(AppConstants.cardSeparatorRegex, ''),
+  )!;
+
   if (cardNumber.isEmpty) {
     return CardType.otherBrand;
   }
 
-  // Remove any spaces
-  cardNumber = cardNumber.replaceAll(RegExp(r'\s+\b|\b\s'), '');
-
-  final int firstDigit = int.parse(
-    cardNumber.length <= 1 ? cardNumber : cardNumber.substring(0, 1),
-  );
+  final int firstDigit = int.parse(cardNumber.substring(0, 1));
 
   if (!AppConstants.cardNumPatterns.containsKey(firstDigit)) {
     return CardType.otherBrand;
@@ -60,12 +64,7 @@ CardType detectCCType(String cardNumber) {
 ///
 /// The [cardNumber] must only contain digits.
 String getCardNumberMask(String cardNumber) {
-  // Only the prefix is needed. Pasted text can be too long to parse.
-  final String prefix = cardNumber.length > AppConstants.maxCardPrefixLength
-      ? cardNumber.substring(0, AppConstants.maxCardPrefixLength)
-      : cardNumber;
-
-  return detectCCType(prefix) == CardType.verve
+  return detectCCType(cardNumber) == CardType.verve
       ? AppConstants.verveCardNumberMask
       : AppConstants.cardNumberMask;
 }

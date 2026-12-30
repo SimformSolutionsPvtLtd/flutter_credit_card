@@ -16,6 +16,7 @@
 - Added Swift Package Manager (SPM) support for iOS [#197](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/197). CocoaPods remains supported.
 - Fixed the floating card not following the device's tilt on iOS [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
 - Fixed removing or disabling a card stopping the tilt effect of the other floating cards [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
+- Fixed `CreditCardWidget` throwing a `FormatException` for masked or hyphenated card numbers, like `**** 4242` or `4111-1111-1111-1111`, when `cardType` is not set [#135](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/135).
 - **Breaking:** Added `CardType.verve`. Apps with an exhaustive `switch` over `CardType` must handle the new value. Card numbers starting with 650002–650027 are now detected as `CardType.verve` instead of `CardType.discover`, so they no longer show the Discover icon.
 - Added support for 'verve' cards with up to 19 digits. There is no built-in Verve icon, provide one through `customCardTypeIcons` [#186](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/186).
 - After a Verve number is entered, the card number field accepts up to 19 digits until it is cleared, even if the number is changed to another card type. The default validator rejects numbers that are too long for their card type. Apps with their own `cardNumberValidator`, or none, should check the length themselves.

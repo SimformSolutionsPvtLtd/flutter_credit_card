@@ -338,6 +338,16 @@ CreditCardForm(
 ),
 ```
 
+To change or clear a field from your code, rebuild the form with a new value, for example
+`cardNumber: ''`. The form shows the new value without calling `onCreditCardModelChange`.
+
+Pass the `expiryDate` as `MM/YY` while its field is visible. If your app stores it in another format,
+for example `2030-05`, convert it before passing it back to the form.
+
+If your app passes a reported value back late, for example after saving it, the form keeps what the
+user has typed since then. This works for up to 2 seconds. During that time, a value that the user
+entered before, including an empty one, can be ignored.
+
 ## Complete Example
 
 For a complete basic example, combine both widgets:

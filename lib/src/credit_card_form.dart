@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,6 +48,9 @@ class CreditCardForm extends StatefulWidget {
   final String cardNumber;
 
   /// A string indicating expiry date in the text field.
+  ///
+  /// Pass it as `MM/YY` while the field is visible. In other formats, like
+  /// `2030-05`, the field takes the first digits as the month.
   final String expiryDate;
 
   /// A string indicating card holder name in the text field.
@@ -145,6 +150,9 @@ class CreditCardForm extends StatefulWidget {
   State<CreditCardForm> createState() => _CreditCardFormState();
 }
 
+/// A value that was reported to the app, with the timer that forgets it.
+typedef _ReportedValue = ({String value, Timer timer});
+
 class _CreditCardFormState extends State<CreditCardForm> {
   late String cardNumber;
   late String expiryDate;
@@ -172,6 +180,17 @@ class _CreditCardFormState extends State<CreditCardForm> {
     mask: AppConstants.cvvMask,
     text: widget.cvvCode,
   );
+
+  /// How long a reported value is recognized when the app passes it back late.
+  ///
+  /// Long enough for apps that save the values asynchronously. After it, the
+  /// same value is a change by the app, for example to clear the field.
+  static const Duration _reportedValueLifetime = Duration(seconds: 2);
+
+  /// The latest values of each field that were reported to the app but not
+  /// passed back yet, from the oldest to the newest.
+  final Map<TextEditingController, List<_ReportedValue>> _reportedValues =
+      <TextEditingController, List<_ReportedValue>>{};
 
   final FocusNode cvvFocusNode = FocusNode();
   final FocusNode expiryDateNode = FocusNode();
@@ -335,6 +354,8 @@ class _CreditCardFormState extends State<CreditCardForm> {
   @override
   void didUpdateWidget(covariant CreditCardForm oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _updateTexts(oldWidget);
+
     // The focus node does not notify its listeners when its field is removed.
     // The callback can rebuild the parent, so wait until this build is done.
     if (oldWidget.enableCvv && !widget.enableCvv && isCvvFocused) {
@@ -348,6 +369,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
 
   @override
   void dispose() {
+    _reportedValues.values.forEach(_forgetAll);
     cardHolderNode.dispose();
     cvvFocusNode.dispose();
     expiryDateNode.dispose();
@@ -358,6 +380,153 @@ class _CreditCardFormState extends State<CreditCardForm> {
     isCvvFocused = creditCardModel.isCvvFocused = cvvFocusNode.hasFocus;
     onCreditCardModelChange(creditCardModel);
   }
+
+  /// Shows the values that the app changed, like a cleared card number.
+  ///
+  /// Apps usually pass back what the form reported. Such a value is already in
+  /// the field, so it is skipped to keep the position of the cursor. It is also
+  /// skipped if the user has typed more since it was reported.
+  void _updateTexts(CreditCardForm oldWidget) {
+    if (widget.cardNumber != oldWidget.cardNumber) {
+      creditCardModel.cardNumber = cardNumber = _updateDigits(
+        _cardNumberController,
+        value: widget.cardNumber,
+        reported: cardNumber,
+        isVisible: widget.isCardNumberVisible,
+      );
+    }
+
+    if (widget.expiryDate != oldWidget.expiryDate) {
+      creditCardModel.expiryDate = expiryDate = _updateDigits(
+        _expiryDateController,
+        value: widget.expiryDate,
+        text: normalizeExpiryDate(widget.expiryDate),
+        reported: expiryDate,
+        isVisible: widget.isExpiryDateVisible,
+      );
+    }
+
+    if (widget.cvvCode != oldWidget.cvvCode) {
+      creditCardModel.cvvCode = cvvCode = _updateDigits(
+        _cvvCodeController,
+        value: widget.cvvCode,
+        reported: cvvCode,
+        isVisible: widget.enableCvv,
+      );
+    }
+
+    if (widget.cardHolderName != oldWidget.cardHolderName) {
+      _updateName(widget.cardHolderName);
+    }
+  }
+
+  void _updateName(String name) {
+    final TextEditingValue old = _cardHolderNameController.value;
+    final bool isOutdated = _isOutdated(
+      _cardHolderNameController,
+      _nameKeyOf(name),
+    );
+    // Apps can trim the name while it is typed. Removing the space would join
+    // it with the next word, so only take over the new case.
+    final bool isSameName =
+        name.isNotEmpty && _nameKeyOf(name) == _nameKeyOf(old.text);
+    final String newName = isSameName
+        ? old.text.replaceFirst(old.text.trim(), name.trim())
+        : name;
+    if (isOutdated || newName == old.text) {
+      return;
+    }
+
+    // Apps can also change the name while it is typed, for example its case, so
+    // only move the cursor if it was at the end or the field never had one.
+    final int cursor = old.selection.end;
+    final bool isCursorAtEnd =
+        !old.selection.isValid || cursor == old.text.length;
+    _cardHolderNameController.value = TextEditingValue(
+      text: newName,
+      selection: TextSelection.collapsed(
+        offset: isCursorAtEnd
+            ? newName.length
+            : cursor.clamp(0, newName.length),
+      ),
+    );
+    creditCardModel.cardHolderName = cardHolderName = newName;
+  }
+
+  /// Shows the new [value] of the app as [text], unless the field already has
+  /// it or newer text. Returns the value to report from now on, which stays
+  /// [reported] if nothing changed.
+  ///
+  /// A hidden field can not be edited, so it keeps the format that the app uses.
+  String _updateDigits(
+    TextEditingController controller, {
+    required String value,
+    required String reported,
+    required bool isVisible,
+    String? text,
+  }) {
+    final String newText = text ?? value;
+    if (_isOutdated(controller, _digitsOf(newText)) ||
+        (isVisible && _hasSameDigits(newText, controller))) {
+      return reported;
+    }
+
+    controller.text = newText;
+    return isVisible ? controller.text : value;
+  }
+
+  /// Remembers a [value] that is reported to the app, so that [_isOutdated]
+  /// recognizes it when the app passes it back.
+  void _addReported(TextEditingController controller, String value) {
+    final List<_ReportedValue> values = _reportedValues[controller] ??=
+        <_ReportedValue>[];
+    late final _ReportedValue reported;
+    reported = (
+      value: value,
+      timer: Timer(_reportedValueLifetime, () => values.remove(reported)),
+    );
+    values.add(reported);
+  }
+
+  /// Whether the app passed back a reported [value] after newer ones were
+  /// reported, for example because it saves the values asynchronously.
+  bool _isOutdated(TextEditingController controller, String value) {
+    final List<_ReportedValue>? values = _reportedValues[controller];
+    if (values == null) {
+      return false;
+    }
+
+    final int index = values.indexWhere(
+      (_ReportedValue reported) => reported.value == value,
+    );
+    if (index == -1) {
+      // The app set a value of its own.
+      _forgetAll(values);
+      return false;
+    }
+
+    _forgetAll(values, end: index + 1);
+    return values.isNotEmpty;
+  }
+
+  /// Removes the [values] before [end], or all of them.
+  void _forgetAll(List<_ReportedValue> values, {int? end}) {
+    final int count = end ?? values.length;
+    for (final _ReportedValue reported in values.take(count)) {
+      reported.timer.cancel();
+    }
+    values.removeRange(0, count);
+  }
+
+  /// The name as it is compared with reported ones. Apps can change its case or
+  /// trim it before they pass it back.
+  String _nameKeyOf(String name) => name.trim().toLowerCase();
+
+  String _digitsOf(String text) =>
+      text.replaceAll(AppConstants.nonDigitRegex, '');
+
+  bool _hasSameDigits(String text, TextEditingController controller) =>
+      _digitsOf(text) == _digitsOf(controller.text);
 
   void createCreditCardModel() {
     cardNumber = widget.cardNumber;
@@ -380,6 +549,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
   void _onCardNumberChange(String value) {
     setState(() {
       creditCardModel.cardNumber = cardNumber = _cardNumberController.text;
+      _addReported(_cardNumberController, _digitsOf(cardNumber));
       onCreditCardModelChange(creditCardModel);
     });
   }
@@ -387,6 +557,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
   void _onExpiryDateChange(String value) {
     setState(() {
       creditCardModel.expiryDate = expiryDate = _expiryDateController.text;
+      _addReported(_expiryDateController, _digitsOf(expiryDate));
       onCreditCardModelChange(creditCardModel);
     });
   }
@@ -394,6 +565,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
   void _onCvvChange(String text) {
     setState(() {
       creditCardModel.cvvCode = cvvCode = text;
+      _addReported(_cvvCodeController, _digitsOf(cvvCode));
       onCreditCardModelChange(creditCardModel);
     });
   }
@@ -402,6 +574,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
     setState(() {
       creditCardModel.cardHolderName = cardHolderName =
           _cardHolderNameController.text;
+      _addReported(_cardHolderNameController, _nameKeyOf(cardHolderName));
       onCreditCardModelChange(creditCardModel);
     });
   }

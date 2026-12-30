@@ -41,6 +41,7 @@ Swift Package Manager is supported on iOS. CocoaPods continues to work.
 - **Migrate your app to `material_ui`.** This is required to use `CreditCardForm`, which throws errors in apps whose `MaterialApp` and `Scaffold` still come from `package:flutter/material.dart`.
   - Add `material_ui` to your app's `pubspec.yaml`.
   - Import `package:material_ui/material_ui.dart` instead of `package:flutter/material.dart`, including where you create your `MaterialApp`, `Scaffold` and `Theme`, and the `InputDecoration`s you pass to `InputConfiguration`.
+  - If your app is localized, also switch to the localization delegates of `material_ui`. With the ones from `flutter_localizations`, `CreditCardForm` throws a "No MaterialLocalizations found" error in languages other than English. See [Localized apps](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/blob/master/doc/documentation.md#localized-apps).
   - `CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
 - Raise your iOS deployment target to 15.0 (`platform :ios, '15.0'` in `ios/Podfile`).
 - Set your Android `minSdk` to 24 or higher.

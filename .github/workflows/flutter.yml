@@ -25,6 +25,8 @@ jobs:
         run: dart format --set-exit-if-changed .
       - name: Analyze
         run: flutter analyze
+      - name: Lint Skills
+        run: dart run skills_lint@^0.5.5 -d skills --check-relative-paths
       - name: Run Tests
         run: flutter test
       - name: Check Publish Warnings

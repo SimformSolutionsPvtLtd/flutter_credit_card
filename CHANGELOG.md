@@ -35,6 +35,7 @@
 - **Breaking:** Added `CardType.verve`. Apps with an exhaustive `switch` over `CardType` must handle the new value. Card numbers starting with 650002–650027 are now detected as `CardType.verve` instead of `CardType.discover`, so they no longer show the Discover icon.
 - Added support for 'verve' cards with up to 19 digits. There is no built-in Verve icon, provide one through `customCardTypeIcons` [#186](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/186).
 - After a Verve number is entered, the card number field accepts up to 19 digits until it is cleared, even if the number is changed to another card type. The default validator rejects numbers that are too long for their card type. Apps with their own `cardNumberValidator`, or none, should check the length themselves.
+- Added AI coding-agent skills for integrating the package. Install them with `dart run skills@ get`.
 
 # [4.1.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/4.1.0)
 

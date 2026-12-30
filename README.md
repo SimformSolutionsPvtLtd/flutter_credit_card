@@ -45,6 +45,7 @@ Swift Package Manager is supported on iOS. CocoaPods continues to work.
   - `CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
 - Raise your iOS deployment target to 15.0 (`platform :ios, '15.0'` in `ios/Podfile`).
 - Set your Android `minSdk` to 24 or higher.
+- Handle the new `CardType.verve` in every exhaustive `switch` over `CardType`. Card numbers starting with 650002–650027 are now detected as `CardType.verve` instead of `CardType.discover`, and those starting with 506099–506198 or 507865–507964 instead of `CardType.otherBrand`.
 - No other Dart API changes. Apps using the generated plugin registrant need no native changes.
 
 ## Documentation
@@ -57,6 +58,22 @@ Visit our [documentation](https://simform-flutter-packages.web.app/creditCard) s
 dependencies:
   flutter_credit_card: <latest_version>
 ```
+
+## AI Agent Skills
+
+This package includes [skills](https://pub.dev/packages/skills) that teach AI coding agents (Claude, Cursor, Copilot, etc.) how to use it. To install or update them, run this in your project:
+
+```sh
+dart run skills@ get
+```
+
+This opens a picker. In scripts, or when an AI agent runs it, use:
+
+```sh
+dart run skills@ get --package flutter_credit_card --all
+```
+
+If no agent is detected, add `--agent <name>`, such as `--agent claude`.
 
 ## Credit
 

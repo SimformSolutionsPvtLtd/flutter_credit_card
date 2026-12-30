@@ -370,6 +370,10 @@ class _CreditCardFormState extends State<CreditCardForm> {
   @override
   void dispose() {
     _reportedValues.values.forEach(_forgetAll);
+    _cardNumberController.dispose();
+    _expiryDateController.dispose();
+    _cardHolderNameController.dispose();
+    _cvvCodeController.dispose();
     cardHolderNode.dispose();
     cvvFocusNode.dispose();
     expiryDateNode.dispose();

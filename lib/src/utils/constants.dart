@@ -126,7 +126,8 @@ class AppConstants {
           <int?>[4, null]: CardType.visa,
         },
         3: <List<int?>, CardType>{
-          <int?>[34, 37]: CardType.americanExpress,
+          <int?>[37, null]: CardType.americanExpress,
+          <int?>[34, null]: CardType.americanExpress,
         },
         2: <List<int?>, CardType>{
           <int?>[2720, null]: CardType.mastercard,

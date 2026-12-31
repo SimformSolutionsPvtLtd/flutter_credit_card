@@ -9,6 +9,8 @@
 - The `expiryDate` of `CreditCardForm` must start with the month. For December 2028, pass `12/28`. Other formats, like `28/12`, are rejected by the default validator.
 - When a user types an expiry month from 2 to 9, `onCreditCardModelChange` now receives it with the leading zero that the field shows. For example, typing `5` reports `05` instead of `5`.
 - Deleting the second digit of the expiry month, or the whole month, now clears the year instead of moving it into the month.
+- Fixed the cursor of the expiry date jumping to the end when the first digit of the month is deleted or the whole month is replaced. Deleting the `1` of `10/30` still clears the year.
+- Digits typed or pasted inside a complete expiry month now replace the next ones, instead of moving the month into the year. Other characters, like a slash, are ignored there.
 - Fixed Android build failure caused by an outdated `compileSdk`, now raised to 36 [#193](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/193), [#200](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/200).
 - Fixed JCB (35) and Diners Club (36) card numbers being detected as American Express. They are now detected as `CardType.otherBrand`.
 - Migrated the Android plugin to built-in Kotlin [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199).

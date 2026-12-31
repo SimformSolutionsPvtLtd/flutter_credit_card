@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -175,6 +177,26 @@ class ExpiryDateFormatter extends TextInputFormatter {
       return _valueOf(newText[0]);
     }
 
+    // Something was typed or pasted inside a complete month. The mask would move
+    // the month into the year, so digits replace the ones after the cursor, and
+    // another character, like a slash, is ignored.
+    final int cursor = newValue.selection.end;
+    final int added = newText.length - oldText.length;
+    if (added >= 1 &&
+        cursor >= added &&
+        cursor <= 2 &&
+        oldText.startsWith(RegExp('[0-9]{2}'))) {
+      if (newText.startsWith(RegExp('[0-9]{${2 + added}}'))) {
+        return _valueOf(
+          newText.replaceRange(cursor, cursor + added, ''),
+          cursor,
+        );
+      }
+      if (added == 1 && !newText[cursor - 1].contains(RegExp('[0-9]'))) {
+        return _valueOf(oldText, cursor - 1);
+      }
+    }
+
     // A month with two digits is complete, so typing the 1 of 28/12 after it
     // does not make it 02/81.
     final bool isMonthComplete =
@@ -183,11 +205,25 @@ class ExpiryDateFormatter extends TextInputFormatter {
         ? _shortenYear(newText)
         : normalizeExpiryDate(newText);
 
-    return text == newText ? newValue : _valueOf(text);
+    if (text == newText) {
+      return newValue;
+    }
+
+    // Without a cursor, or with the first digit of the month deleted and
+    // replaced by a zero, where the cursor stays before that zero.
+    if (cursor <= 0) {
+      return _valueOf(text, cursor == 0 ? 0 : null);
+    }
+
+    // Only the text before the cursor was changed, so keep the same number of
+    // characters after it.
+    final int cursorFromEnd = newText.length - cursor;
+    return _valueOf(text, max(0, text.length - cursorFromEnd));
   }
 
-  TextEditingValue _valueOf(String text) => TextEditingValue(
+  /// A value with the cursor at [cursor], or at the end of the [text].
+  TextEditingValue _valueOf(String text, [int? cursor]) => TextEditingValue(
     text: text,
-    selection: TextSelection.collapsed(offset: text.length),
+    selection: TextSelection.collapsed(offset: cursor ?? text.length),
   );
 }

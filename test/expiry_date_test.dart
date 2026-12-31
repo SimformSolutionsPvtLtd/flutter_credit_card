@@ -162,6 +162,134 @@ void main() {
     expect(modelExpiry, '11/29');
   });
 
+  int cursor(WidgetTester tester) => tester
+      .widget<EditableText>(
+        find.descendant(
+          of: find.byKey(expiryKey),
+          matching: find.byType(EditableText),
+        ),
+      )
+      .controller
+      .selection
+      .end;
+
+  /// Places the cursor in the field without changing its text.
+  Future<void> moveCursor(WidgetTester tester, int offset) =>
+      edit(tester, fieldText(tester), offset);
+
+  testWidgets('changes 12/30 to 02/30 and back to 12/30', (
+    WidgetTester tester,
+  ) async {
+    await pumpForm(tester, expiryDate: '12/30');
+    await moveCursor(tester, 1);
+    // Delete the 1, with the cursor right after it.
+    await edit(tester, '2/30', 0);
+    expect(fieldText(tester), '02/30');
+    expect(cursor(tester), 0);
+    expect(modelExpiry, '02/30');
+    // The next digit replaces the added zero, instead of moving the month into
+    // the year.
+    await edit(tester, '102/30', 1);
+    expect(fieldText(tester), '12/30');
+    expect(cursor(tester), 1);
+    expect(modelExpiry, '12/30');
+  });
+
+  testWidgets('keeps the year when the month is replaced with forward delete', (
+    WidgetTester tester,
+  ) async {
+    await pumpForm(tester, expiryDate: '12/30');
+    await moveCursor(tester, 0);
+    await edit(tester, '2/30', 0);
+    expect(fieldText(tester), '02/30');
+    expect(cursor(tester), 0);
+    // The zero is added again, so the cursor stays before it.
+    await edit(tester, '2/30', 0);
+    expect(fieldText(tester), '02/30');
+    expect(cursor(tester), 0);
+    // Both digits of the month can still be typed.
+    await edit(tester, '002/30', 1);
+    await edit(tester, '052/30', 2);
+    expect(fieldText(tester), '05/30');
+    expect(cursor(tester), 2);
+    expect(modelExpiry, '05/30');
+  });
+
+  // iOS selects the zero before it removes it, for both keys.
+  for (final (String key, int before) in <(String, int)>[
+    ('backspace', 1),
+    ('forward delete', 0),
+  ]) {
+    testWidgets('keeps the zero of the month with $key on iOS', (
+      WidgetTester tester,
+    ) async {
+      await pumpForm(tester, expiryDate: '02/30');
+      await moveCursor(tester, before);
+      tester.testTextInput.updateEditingValue(
+        const TextEditingValue(
+          text: '02/30',
+          selection: TextSelection(baseOffset: 0, extentOffset: 1),
+        ),
+      );
+      await edit(tester, '2/30', 0);
+      expect(fieldText(tester), '02/30');
+      expect(cursor(tester), 0);
+    });
+  }
+
+  testWidgets('keeps the zero of the month with backspace', (
+    WidgetTester tester,
+  ) async {
+    await pumpForm(tester, expiryDate: '02/30');
+    await moveCursor(tester, 1);
+    await edit(tester, '2/30', 0);
+    expect(fieldText(tester), '02/30');
+    expect(cursor(tester), 0);
+  });
+
+  for (final String character in <String>['/', ' ']) {
+    testWidgets('ignores "$character" inside a complete month', (
+      WidgetTester tester,
+    ) async {
+      await pumpForm(tester, expiryDate: '12/30');
+      await moveCursor(tester, 1);
+      await edit(tester, '1${character}2/30', 2);
+      expect(fieldText(tester), '12/30');
+      expect(cursor(tester), 1);
+    });
+  }
+
+  testWidgets('keeps the cursor after a selected month that is replaced', (
+    WidgetTester tester,
+  ) async {
+    await pumpForm(tester, expiryDate: '12/30');
+    await edit(tester, '5/30', 1);
+    expect(fieldText(tester), '05/30');
+    expect(cursor(tester), 2);
+    expect(modelExpiry, '05/30');
+  });
+
+  testWidgets('replaces the month with one pasted before it', (
+    WidgetTester tester,
+  ) async {
+    await pumpForm(tester, expiryDate: '12/30');
+    await edit(tester, '0512/30', 2);
+    expect(fieldText(tester), '05/30');
+    expect(cursor(tester), 2);
+    expect(modelExpiry, '05/30');
+  });
+
+  testWidgets('replaces the second digit of a complete month', (
+    WidgetTester tester,
+  ) async {
+    await pumpForm(tester, expiryDate: '12/30');
+    await moveCursor(tester, 1);
+    await edit(tester, '112/30', 2);
+    expect(fieldText(tester), '11/30');
+    expect(cursor(tester), 2);
+    expect(modelExpiry, '11/30');
+  });
+
   testWidgets('keeps the initial date of a hidden field', (
     WidgetTester tester,
   ) async {

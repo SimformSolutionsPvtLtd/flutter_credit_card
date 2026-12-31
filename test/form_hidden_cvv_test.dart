@@ -27,9 +27,10 @@ void main() {
                 cardHolderName: '',
                 cvvCode: '',
                 enableCvv: enableCvv,
+                onCreditCardModelChange: (_) {},
                 // Rebuilds the parent, like an app does to flip the card.
-                onCreditCardModelChange: (CreditCardModel model) =>
-                    setState(() => isCvvFocused = model.isCvvFocused),
+                onCvvFocusChange: (bool hasFocus) =>
+                    setState(() => isCvvFocused = hasFocus),
               );
             },
           ),

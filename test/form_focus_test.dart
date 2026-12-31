@@ -38,8 +38,8 @@ void main() {
             isExpiryDateVisible: expiry,
             enableCvv: cvv,
             isHolderNameVisible: holder,
-            onCreditCardModelChange: (CreditCardModel model) =>
-                wasCvvFocused |= model.isCvvFocused,
+            onCreditCardModelChange: (_) {},
+            onCvvFocusChange: (bool hasFocus) => wasCvvFocused |= hasFocus,
             onFormComplete: () => completed++,
           ),
         ),

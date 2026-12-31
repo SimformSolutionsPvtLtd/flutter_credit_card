@@ -26,6 +26,8 @@
 - Fixed `CreditCardWidget` showing the groups of the card number in reverse order for Arabic digits, and for all digits in right-to-left apps. For card numbers with digits other than `0-9`, the shown text now starts with U+202D and ends with U+202C, so widget tests that look for the exact number with `find.text` must include them or use `find.textContaining`.
 - Fixed the card staying flipped to the back when the CVV field of `CreditCardForm` is hidden while it has focus.
 - Fixed `CreditCardForm` ignoring new values of `cardNumber`, `expiryDate`, `cardHolderName` and `cvvCode` after its first build, like when they are cleared.
+- **Breaking:** Removed `isCvvFocused` from `CreditCardModel`. Flip the card with the new `onCvvFocusChange` of `CreditCardForm` instead: `onCvvFocusChange: (hasFocus) => setState(() => isCvvFocused = hasFocus)`. `onCreditCardModelChange` is no longer called when only the focus changes. Code that creates a `CreditCardModel` must also remove the fifth argument of its constructor.
+- Fixed `CreditCardForm` bringing back the old card data when the app clears it in `onFormComplete`, or right after it removes the focus from the CVV field.
 - Fixed `CreditCardForm` not disposing its text controllers.
 - Fixed `CreditCardWidget` calling `onCreditCardWidgetChange` on every rebuild. It is now called for the first brand and when the brand changes.
 - Fixed calling `setState` in `onCreditCardWidgetChange` throwing an error. The callback is now called after the frame instead of during the build.

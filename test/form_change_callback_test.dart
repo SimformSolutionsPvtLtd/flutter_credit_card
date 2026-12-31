@@ -3,9 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('calls the latest onCreditCardModelChange', (
-    WidgetTester tester,
-  ) async {
+  testWidgets('calls the latest callbacks', (WidgetTester tester) async {
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
     final GlobalKey<FormFieldState<String>> holderKey =
         GlobalKey<FormFieldState<String>>();
@@ -26,6 +24,7 @@ void main() {
             cvvCode: '',
             onCreditCardModelChange: (CreditCardModel model) =>
                 calls.add('$name: ${model.cardHolderName}'),
+            onCvvFocusChange: (bool hasFocus) => calls.add('$name: $hasFocus'),
           ),
         ),
       ),
@@ -44,6 +43,6 @@ void main() {
     calls.clear();
     await tester.showKeyboard(find.byKey(cvvKey));
     await tester.pump();
-    expect(calls, <String>['second: AB']);
+    expect(calls, <String>['second: true']);
   });
 }

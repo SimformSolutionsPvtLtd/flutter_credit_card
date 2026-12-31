@@ -176,6 +176,9 @@ class MySampleState extends State<MySample> {
                                 ),
                               ),
                               onCreditCardModelChange: onCreditCardModelChange,
+                              onCvvFocusChange: (bool hasFocus) => setState(() {
+                                isCvvFocused = hasFocus;
+                              }),
                             ),
                             const SizedBox(height: 20),
                             Padding(
@@ -327,7 +330,6 @@ class MySampleState extends State<MySample> {
       expiryDate = creditCardModel.expiryDate;
       cardHolderName = creditCardModel.cardHolderName;
       cvvCode = creditCardModel.cvvCode;
-      isCvvFocused = creditCardModel.isCvvFocused;
     });
   }
 }

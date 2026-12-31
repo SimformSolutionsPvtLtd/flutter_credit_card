@@ -39,6 +39,7 @@ class CreditCardForm extends StatefulWidget {
     this.cvvValidator,
     this.cardHolderValidator,
     this.onFormComplete,
+    this.onCvvFocusChange,
     this.disableCardNumberAutoFillHints = false,
     this.isCardHolderNameUpperCase = false,
     super.key,
@@ -102,6 +103,13 @@ class CreditCardForm extends StatefulWidget {
   /// [onEditingComplete].
   final Function? onFormComplete;
 
+  /// Called when the cvv field gains or loses the focus, for example to flip
+  /// the card with [CreditCardWidget.showBackView].
+  ///
+  /// Remove the focus before removing the whole form while the cvv field has it.
+  /// Otherwise the lost focus is not reported.
+  final ValueChanged<bool>? onCvvFocusChange;
+
   /// A FormFieldState key for card number text field.
   final GlobalKey<FormFieldState<String>>? cardNumberKey;
 
@@ -158,7 +166,6 @@ class _CreditCardFormState extends State<CreditCardForm> {
   late String expiryDate;
   late String cardHolderName;
   late String cvvCode;
-  bool isCvvFocused = false;
 
   late final CreditCardModel creditCardModel;
   CCModelChangeCallback get onCreditCardModelChange =>
@@ -207,7 +214,7 @@ class _CreditCardFormState extends State<CreditCardForm> {
   void initState() {
     super.initState();
     createCreditCardModel();
-    cvvFocusNode.addListener(textFieldFocusDidChange);
+    cvvFocusNode.addListener(_onCvvFocusChange);
   }
 
   @override
@@ -358,10 +365,10 @@ class _CreditCardFormState extends State<CreditCardForm> {
 
     // The focus node does not notify its listeners when its field is removed.
     // The callback can rebuild the parent, so wait until this build is done.
-    if (oldWidget.enableCvv && !widget.enableCvv && isCvvFocused) {
+    if (oldWidget.enableCvv && !widget.enableCvv && cvvFocusNode.hasFocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          textFieldFocusDidChange();
+          _onCvvFocusChange();
         }
       });
     }
@@ -380,10 +387,10 @@ class _CreditCardFormState extends State<CreditCardForm> {
     super.dispose();
   }
 
-  void textFieldFocusDidChange() {
-    isCvvFocused = creditCardModel.isCvvFocused = cvvFocusNode.hasFocus;
-    onCreditCardModelChange(creditCardModel);
-  }
+  /// Reports only the focus. Reporting the card data here would bring back
+  /// values that the app just cleared, as the form gets them in the next build.
+  void _onCvvFocusChange() =>
+      widget.onCvvFocusChange?.call(cvvFocusNode.hasFocus);
 
   /// Shows the values that the app changed, like a cleared card number.
   ///
@@ -546,7 +553,6 @@ class _CreditCardFormState extends State<CreditCardForm> {
       expiryDate,
       cardHolderName,
       cvvCode,
-      isCvvFocused,
     );
   }
 

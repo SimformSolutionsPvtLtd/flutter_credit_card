@@ -333,9 +333,10 @@ CreditCardForm(
       expiryDate = data.expiryDate;
       cardHolderName = data.cardHolderName;
       cvvCode = data.cvvCode;
-      isCvvFocused = data.isCvvFocused;
     });
   },
+  // Flips the card when the CVV field gains or loses the focus
+  onCvvFocusChange: (bool hasFocus) => setState(() => isCvvFocused = hasFocus),
 ),
 ```
 
@@ -400,9 +401,10 @@ class _CreditCardPageState extends State<CreditCardPage> {
                     expiryDate = data.expiryDate;
                     cardHolderName = data.cardHolderName;
                     cvvCode = data.cvvCode;
-                    isCvvFocused = data.isCvvFocused;
                   });
                 },
+                onCvvFocusChange: (bool hasFocus) =>
+                    setState(() => isCvvFocused = hasFocus),
               ),
             ),
           ),
@@ -654,6 +656,21 @@ CreditCardForm(
 ```
 
 These messages are not used for a field that has a custom validator.
+
+### Hiding the Form
+
+If a button of your app hides the form but keeps the card, remove the focus before hiding the form.
+Otherwise the form can not report that the CVV field lost the focus, and the card stays on its back.
+
+```dart
+ElevatedButton(
+  onPressed: () {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() => isFormVisible = false);
+  },
+  child: const Text('Pay'),
+),
+```
 
 ### Form Field Keys
 

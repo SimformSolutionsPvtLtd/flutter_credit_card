@@ -764,9 +764,9 @@ CreditCardForm(
 
 ## Main Contributors
 
-| ![Vatsal Tanna](https://avatars.githubusercontent.com/u/25323183?s=200) | ![Sanket Kachchela](https://avatars.githubusercontent.com/u/20923896?s=200) | ![Shweta Chauhan](https://avatars.githubusercontent.com/u/63042002?s=200) | ![Kavan Trivedi](https://avatars.githubusercontent.com/u/97207242?s=200) | ![Ujas Majithiya](https://avatars.githubusercontent.com/u/56400956?s=200) | ![Aditya Chavda](https://avatars.githubusercontent.com/u/41247722?s=200) | ![Sahil Totala](https://avatars.githubusercontent.com/u/81063988?s=200) |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Vatsal Tanna](https://github.com/vatsaltanna) | [Sanket Kachchela](https://github.com/SanketKachhela) | [Shweta Chauhan](https://github.com/shwetachauhan-simform) | [Kavan Trivedi](https://github.com/kavantrivedi) | [Ujas Majithiya](https://github.com/Ujas-Majithiya) | [Aditya Chavda](https://github.com/aditya-chavda) | [Sahil Totala](https://github.com/Flamingloon) |
+| ![Vatsal Tanna](https://avatars.githubusercontent.com/u/25323183?s=200) | ![Sanket Kachchela](https://avatars.githubusercontent.com/u/20923896?s=200) | ![Shweta Chauhan](https://avatars.githubusercontent.com/u/63042002?s=200) | ![Kavan Trivedi](https://avatars.githubusercontent.com/u/97207242?s=200) | ![Ujas Majithiya](https://avatars.githubusercontent.com/u/56400956?s=200) | ![Aditya Chavda](https://avatars.githubusercontent.com/u/41247722?s=200) | ![Sahil Totala](https://avatars.githubusercontent.com/u/81063988?s=200) | ![Japan Shah](https://avatars.githubusercontent.com/u/64722088?s=200) | ![Yash Dhrangdhariya](https://avatars.githubusercontent.com/u/72062416?s=200) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| [Vatsal Tanna](https://github.com/vatsaltanna) | [Sanket Kachchela](https://github.com/SanketKachhela) | [Shweta Chauhan](https://github.com/shwetachauhan-simform) | [Kavan Trivedi](https://github.com/kavantrivedi) | [Ujas Majithiya](https://github.com/Ujas-Majithiya) | [Aditya Chavda](https://github.com/aditya-chavda) | [Sahil Totala](https://github.com/Flamingloon) | [Japan Shah](https://github.com/japanshah17) | [Yash Dhrangdhariya](https://github.com/Yash-Dhrangdhariya) |
 
 ## How to Contribute
 

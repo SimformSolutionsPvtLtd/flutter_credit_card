@@ -441,19 +441,21 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
 
     String number = widget.cardNumber;
     if (widget.obscureCardNumber) {
-      final List<Match> digits = RegExp(r'\d').allMatches(number).toList();
-      final String stripped = digits.map((Match digit) => digit[0]).join();
-      if (widget.obscureInitialCardNumber && stripped.length > 4) {
+      final List<Match> digits = AppConstants.anyDigitRegex
+          .allMatches(number)
+          .toList();
+      final int count = digits.length;
+      if (widget.obscureInitialCardNumber && count > 4) {
         final String start = _obscureDigits(
-          number.substring(0, digits[digits.length - 4].start),
+          number.substring(0, digits[count - 4].start),
         );
-        number = '$start ${stripped.substring(stripped.length - 4)}';
-      } else if (stripped.length > 8) {
+        number = '$start ${_joinDigits(digits.skip(count - 4))}';
+      } else if (count > 8) {
         final String middle = _obscureDigits(
-          number.substring(digits[3].end, digits[digits.length - 4].start),
+          number.substring(digits[3].end, digits[count - 4].start),
         );
         number =
-            '${stripped.substring(0, 4)} $middle ${stripped.substring(stripped.length - 4)}';
+            '${_joinDigits(digits.take(4))} $middle ${_joinDigits(digits.skip(count - 4))}';
       }
     }
 
@@ -473,7 +475,20 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
   /// separators around that part.
   String _obscureDigits(String part) => part
       .replaceAll(RegExp(r'^[\s.-]+|[\s.-]+$'), '')
-      .replaceAll(RegExp(r'\d'), '*');
+      .replaceAll(AppConstants.anyDigitRegex, '*');
+
+  String _joinDigits(Iterable<Match> digits) =>
+      digits.map((Match digit) => digit[0]).join();
+
+  /// Keeps the groups of a card number with Arabic digits in order from left to
+  /// right, as a [TextDirection] is not enough for them. The digits `0-9` do not
+  /// need the invisible characters, which can take space and end up in copied
+  /// text.
+  String _forceLeftToRight(String number) =>
+      AppConstants.nonLatinDigitRegex.hasMatch(number)
+      ? '${AppConstants.leftToRightOverride}$number'
+            '${AppConstants.popDirectionalFormatting}'
+      : number;
 
   Widget _frontCardBackground({
     required String number,
@@ -533,7 +548,11 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.topStart,
                 child: Text(
-                  widget.cardNumber.isEmpty ? AppConstants.sixteenX : number,
+                  widget.cardNumber.isEmpty
+                      ? AppConstants.sixteenX
+                      : _forceLeftToRight(number),
+                  // Otherwise, right-to-left apps show the last group first.
+                  textDirection: TextDirection.ltr,
                   maxLines: 1,
                   style: widget.textStyle ?? defaultTextStyle,
                 ),
@@ -609,7 +628,7 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
         );
 
     final String cvv = widget.obscureCardCvv
-        ? widget.cvvCode.replaceAll(RegExp(r'\d'), '*')
+        ? widget.cvvCode.replaceAll(AppConstants.anyDigitRegex, '*')
         : widget.cvvCode;
 
     return FloatAnimationBuilder(

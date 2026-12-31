@@ -23,6 +23,23 @@ class AppConstants {
   /// Matches every character that is not a digit.
   static final RegExp nonDigitRegex = RegExp('[^0-9]');
 
+  /// Matches a digit of any script, like Arabic or full-width digits, so that
+  /// all of them can be obscured.
+  static final RegExp anyDigitRegex = RegExp(r'\p{Nd}', unicode: true);
+
+  /// Matches a digit of any script other than `0-9`.
+  static final RegExp nonLatinDigitRegex = RegExp(
+    r'(?![0-9])\p{Nd}',
+    unicode: true,
+  );
+
+  /// Invisible character that shows the text after it from left to right, until
+  /// [popDirectionalFormatting].
+  static const String leftToRightOverride = '\u202D';
+
+  /// Invisible character that ends [leftToRightOverride].
+  static const String popDirectionalFormatting = '\u202C';
+
   /// Matches the spaces and hyphens between the digits of a card number.
   static final RegExp cardSeparatorRegex = RegExp(r'[\s-]');
 

@@ -78,6 +78,7 @@ Now you're ready to use the Flutter Credit Card package in your project!
   - `CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
 - Raise your iOS deployment target to 15.0 (`platform :ios, '15.0'` in `ios/Podfile`).
 - Set your Android `minSdk` to 24 or higher.
+- Handle the new `CardType.verve` in every exhaustive `switch` over `CardType`. Card numbers starting with 650002–650027 are now detected as `CardType.verve` instead of `CardType.discover`, and those starting with 506099–506198 or 507865–507964 instead of `CardType.otherBrand`.
 - No other Dart API changes. Apps using the generated plugin registrant need no native changes.
 
 ```dart

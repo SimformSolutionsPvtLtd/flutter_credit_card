@@ -70,36 +70,127 @@ Now you're ready to use the Flutter Credit Card package in your project!
 
 ## Migration guide for Version 5.x.x
 
-- Upgrade to Flutter 3.47.0 or newer (Dart 3.13.0).
-- **Migrate your app to `material_ui`.** This is required to use `CreditCardForm`, which throws errors in apps whose `MaterialApp` and `Scaffold` still come from `package:flutter/material.dart`.
-  - Add `material_ui` to your app's `pubspec.yaml`.
-  - Import `package:material_ui/material_ui.dart` instead of `package:flutter/material.dart`, including where you create your `MaterialApp`, `Scaffold` and `Theme`, and the `InputDecoration`s you pass to `InputConfiguration`.
-  - If your app is localized, also switch to the localization delegates of `material_ui`. With the ones from `flutter_localizations`, `CreditCardForm` throws a "No MaterialLocalizations found" error in languages other than English. See [Localized apps](#localized-apps).
-  - `CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
-- Raise your iOS deployment target to 15.0 (`platform :ios, '15.0'` in `ios/Podfile`).
-- Set your Android `minSdk` to 24 or higher.
-- No other Dart API changes. Apps using the generated plugin registrant need no native changes.
+This guide will help you migrate your app from version 4.x.x to version 5.x.x.
+
+### Minimum Flutter and Dart versions
+
+Version 5.x.x needs Flutter 3.47.0 or newer and Dart 3.13.0 or newer. Upgrade Flutter before updating
+the package:
+
+```bash
+flutter upgrade
+```
+
+### Minimum iOS and Android versions
+
+Raise your iOS deployment target to 15.0:
+
+```ruby
+# ios/Podfile
+platform :ios, '15.0'
+```
+
+Set your Android `minSdk` to 24 or higher.
+
+You do not need to change native code, unless your app registers the plugin itself instead of using
+the generated plugin registrant.
+
+### Moving to `material_ui`
+
+`CreditCardForm` now uses the `material_ui` package. It throws errors in apps whose `MaterialApp` and
+`Scaffold` still come from `package:flutter/material.dart`.
+
+Add the package and let `dart fix` update your imports:
+
+```bash
+flutter pub add material_ui
+dart fix --apply --code=migrate_design_widgets
+```
+
+**Before (4.x.x):**
+```dart
+import 'package:flutter/material.dart';
+```
+
+**After (5.x.x):**
+```dart
+import 'package:material_ui/material_ui.dart';
+```
+
+This also covers the Material types you pass to the form, such as the `InputDecoration`s of
+`InputConfiguration`.
+
+`CreditCardWidget` on its own still works without this, but it won't pick up your app's theme.
+
+#### Keeping the old `MaterialApp` for now
+
+If you can't move the whole app yet, add the `material_ui` localizations to the ones your
+`MaterialApp` already has, and use the `material_ui` `Theme` and `Scaffold` on the screen with the
+form. Set the form's theme on that `Theme`. The `InputDecoration`s you pass to `InputConfiguration`
+must also come from `material_ui`, or your app won't compile:
 
 ```dart
-// Before
 import 'package:flutter/material.dart';
+import 'package:flutter_credit_card/flutter_credit_card.dart';
+import 'package:material_ui/material_ui.dart' as mui;
 
-// After
+MaterialApp(
+  localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+    // The delegates your app already has.
+    // ...
+    ...mui.GlobalMaterialLocalizations.delegates,
+  ],
+  home: mui.Theme(
+    data: mui.ThemeData(),
+    child: mui.Scaffold(
+      body: CreditCardForm(
+        // ...
+        inputConfiguration: const InputConfiguration(
+          cardNumberDecoration: mui.InputDecoration(labelText: 'Number'),
+        ),
+      ),
+    ),
+  ),
+)
+```
+
+#### Widgets that still use `package:flutter/material.dart`
+
+After you move to `material_ui`, some widgets, like the ones from other packages, may still use
+`package:flutter/material.dart`. Wrap them in `MaterialUiCompatibilityBridge`, which gives them a
+theme and localizations.
+
+Widgets like `TextField` and `InkWell` also need a `Material` from `package:flutter/material.dart`
+around them, or they throw a "No Material widget found" error. You can skip it if they are already
+inside a `Scaffold` or `Material` from that library:
+
+```dart
+import 'package:flutter/material.dart' as legacy;
 import 'package:material_ui/material_ui.dart';
+
+MaterialUiCompatibilityBridge(
+  child: legacy.Material(
+    child: legacy.TextField(),
+  ),
+)
 ```
 
 ### Localized apps
 
+If your app is localized, also switch to the localization delegates of `material_ui`. With the ones
+from `flutter_localizations`, `CreditCardForm` throws a "No MaterialLocalizations found" error in
+languages other than English.
+
 `material_ui` has its own `GlobalMaterialLocalizations`. Use it instead of the one from
 `package:flutter_localizations`. Its `delegates` also cover `cupertino_ui` and the widgets library,
-but not `package:flutter/cupertino.dart`. If some widgets or packages still use the
-`package:flutter` versions, wrap them in `MaterialUiCompatibilityBridge`.
+but not `package:flutter/cupertino.dart`. For widgets that still use the `package:flutter` versions,
+see [the section above](#widgets-that-still-use-packagefluttermaterialdart).
 
 Remove the `flutter_localizations` import from the file with your `MaterialApp`, as importing both
 gives an `ambiguous_import` error:
 
+**Before (4.x.x):**
 ```dart
-// Before
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -112,8 +203,10 @@ MaterialApp(
   supportedLocales: const <Locale>[Locale('en'), Locale('de')],
   // ...
 )
+```
 
-// After
+**After (5.x.x):**
+```dart
 import 'package:material_ui/material_ui.dart';
 
 MaterialApp(
@@ -137,6 +230,104 @@ localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
   ...GlobalMaterialLocalizations.delegates,
 ],
 ```
+
+### Flipping the card with `onCvvFocusChange`
+
+`isCvvFocused` was removed from `CreditCardModel`. Use the new `onCvvFocusChange` callback of
+`CreditCardForm` instead:
+
+**Before (4.x.x):**
+```dart
+CreditCardForm(
+  // ...
+  onCreditCardModelChange: (CreditCardModel data) {
+    setState(() {
+      cardNumber = data.cardNumber;
+      expiryDate = data.expiryDate;
+      cardHolderName = data.cardHolderName;
+      cvvCode = data.cvvCode;
+      isCvvFocused = data.isCvvFocused;
+    });
+  },
+)
+```
+
+**After (5.x.x):**
+```dart
+CreditCardForm(
+  // ...
+  onCreditCardModelChange: (CreditCardModel data) {
+    setState(() {
+      cardNumber = data.cardNumber;
+      expiryDate = data.expiryDate;
+      cardHolderName = data.cardHolderName;
+      cvvCode = data.cvvCode;
+    });
+  },
+  onCvvFocusChange: (bool hasFocus) => setState(() => isCvvFocused = hasFocus),
+)
+```
+
+`onCreditCardModelChange` is no longer called when only the focus of the CVV field changes.
+
+If you create a `CreditCardModel` yourself, remove its last argument, `isCvvFocused`.
+
+### Values passed back to `CreditCardForm`
+
+Pass `cardNumber`, `expiryDate`, `cardHolderName` and `cvvCode` back exactly as
+`onCreditCardModelChange` gives them to you. Do not mask or reformat them.
+
+Before, the form ignored changes to these values. Now it shows them in its fields, so a reformatted
+value replaces what the user typed:
+
+| The user types | You pass back | The field shows |
+|---|---|---|
+| `05/30` | `2030-05` | `20/30` |
+| `4242 4242 4242 4242` | `**** 4242` | `4242` |
+
+If you need another format, convert the values when you save or send them.
+
+### Card brand callback
+
+`onCreditCardWidgetChange` used to be called on every rebuild. It is now called once for the first
+brand, and again only when the brand changes.
+
+It is also called after the frame, so you can call `setState` in it. Before, this threw an error. If
+you delayed your `setState` with `addPostFrameCallback`, you can remove that.
+
+### Expiry month with a leading zero
+
+When a user types `5` as the month, `onCreditCardModelChange` now gives you `05` instead of `5`, the
+same as the field shows. If you add the zero yourself, remove that.
+
+The `expiryDate` you pass to the form must start with the month. For December 2028, pass `12/28`.
+
+### New card type `CardType.verve`
+
+- If you have a `switch` over `CardType` without a default case, add a case for `CardType.verve`.
+- Verve card numbers can have up to 19 digits, instead of 16. After a Verve number is entered, the
+  field accepts up to 19 digits for any card type until it is cleared. If you use your own
+  `cardNumberValidator`, check the length there.
+- The package has no Verve icon, so the card shows none. To show one, add it to
+  [`customCardTypeIcons`](#custom-card-type-icons).
+
+### Card numbers detected as another type
+
+| Card number starts with | 4.x.x | 5.x.x |
+|---|---|---|
+| `650002`–`650027` | `CardType.discover` | `CardType.verve` |
+| `506099`–`506198`, `507865`–`507964` | `CardType.otherBrand` | `CardType.verve` |
+| `35` (JCB), `36` (Diners Club) | `CardType.americanExpress` | `CardType.otherBrand` |
+
+To show a type of your choice, set [`cardType`](#card-type) on `CreditCardWidget`.
+
+### Card numbers on `CreditCardWidget`
+
+A card number that is too long for one line now shrinks to fit, instead of wrapping to a second line.
+
+If you show card numbers with digits other than `0-9`, like Arabic digits, the text now has an
+invisible character at each end, which keeps the groups in order. In widget tests, find it with
+`find.textContaining` instead of `find.text`.
 
 ## Migration guide for Version 4.x.x
 

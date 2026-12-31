@@ -1,40 +1,51 @@
 # [5.0.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/5.0.0)
 
-- **Breaking:** Minimum supported Flutter version is now 3.47.0, required by `material_ui`.
-- **Breaking:** Minimum supported Dart version is now 3.13.0.
-- **Breaking:** Use the `material_ui` package instead of the `flutter/material.dart` import deprecated in Flutter 3.47. Apps that use `CreditCardForm` must migrate to `material_ui`, including their `MaterialApp`, `Scaffold` and any `InputDecoration` passed to `InputConfiguration`. Otherwise the form throws errors. Localized apps must also use the localization delegates of `material_ui`.
-- **Breaking:** Minimum supported iOS version is now 15.0, required by Flutter 3.47.
-- **Breaking:** Minimum supported Android version is now 7.0 (API 24), Flutter's own default minimum.
-- Fixed `CreditCardForm` showing or reporting a wrong expiry date when a date without a leading zero or with a four-digit year, like `5/30` or `05/2030`, is pasted, autofilled or passed as the initial `expiryDate`.
-- The `expiryDate` of `CreditCardForm` must start with the month. For December 2028, pass `12/28`. Other formats, like `28/12`, are rejected by the default validator.
-- When a user types an expiry month from 2 to 9, `onCreditCardModelChange` now receives it with the leading zero that the field shows. For example, typing `5` reports `05` instead of `5`.
-- Deleting the second digit of the expiry month, or the whole month, now clears the year instead of moving it into the month.
-- Fixed the cursor of the expiry date jumping to the end when the first digit of the month is deleted or the whole month is replaced. Deleting the `1` of `10/30` still clears the year.
-- Digits typed or pasted inside a complete expiry month now replace the next ones, instead of moving the month into the year. Other characters, like a slash, are ignored there.
-- Fixed Android build failure caused by an outdated `compileSdk`, now raised to 36 [#193](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/193), [#200](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/200).
-- Fixed JCB (35) and Diners Club (36) card numbers being detected as American Express. They are now detected as `CardType.otherBrand`.
-- Migrated the Android plugin to built-in Kotlin [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199).
-- Fixed `CreditCardForm` calling the first `onCreditCardModelChange` it was given, even after a rebuild passes a new one.
-- Added support for web builds compiled to WebAssembly (WASM).
-- Added Swift Package Manager (SPM) support for iOS [#197](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/197). CocoaPods remains supported.
-- Fixed the floating card not following the device's tilt on iOS [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
-- Fixed the keyboard's Next action in `CreditCardForm` when the next field is hidden. It now moves to the next visible field, or completes the form and calls `onFormComplete` if there is none.
-- Fixed removing or disabling a card stopping the tilt effect of the other floating cards [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
-- Fixed `CreditCardWidget` throwing a `FormatException` for masked or hyphenated card numbers, like `**** 4242` or `4111-1111-1111-1111`, when `cardType` is not set [#135](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/135).
-- Fixed a missing star when `CreditCardWidget` obscures a card number without spaces.
-- Fixed `CreditCardWidget` not obscuring card numbers and CVVs with digits of other scripts, like Arabic or full-width digits.
-- Fixed `CreditCardWidget` showing the groups of the card number in reverse order for Arabic digits, and for all digits in right-to-left apps. For card numbers with digits other than `0-9`, the shown text now starts with U+202D and ends with U+202C, so widget tests that look for the exact number with `find.text` must include them or use `find.textContaining`.
-- Fixed the card staying flipped to the back when the CVV field of `CreditCardForm` is hidden while it has focus.
-- Fixed `CreditCardForm` ignoring new values of `cardNumber`, `expiryDate`, `cardHolderName` and `cvvCode` after its first build, like when they are cleared.
-- **Breaking:** Removed `isCvvFocused` from `CreditCardModel`. Flip the card with the new `onCvvFocusChange` of `CreditCardForm` instead: `onCvvFocusChange: (hasFocus) => setState(() => isCvvFocused = hasFocus)`. `onCreditCardModelChange` is no longer called when only the focus changes. Code that creates a `CreditCardModel` must also remove the fifth argument of its constructor.
-- Fixed `CreditCardForm` bringing back the old card data when the app clears it in `onFormComplete`, or right after it removes the focus from the CVV field.
-- Fixed `CreditCardForm` not disposing its text controllers.
-- Fixed `CreditCardWidget` calling `onCreditCardWidgetChange` on every rebuild. It is now called for the first brand and when the brand changes.
-- Fixed calling `setState` in `onCreditCardWidgetChange` throwing an error. The callback is now called after the frame instead of during the build.
-- Fixed the cursor of `CreditCardForm` jumping to the end when the middle of the card number is edited, which made the next key change the wrong digits.
-- **Breaking:** Added `CardType.verve`. Apps with an exhaustive `switch` over `CardType` must handle the new value. Card numbers starting with 650002–650027 are now detected as `CardType.verve` instead of `CardType.discover`, so they no longer show the Discover icon.
-- Added support for 'verve' cards with up to 19 digits. There is no built-in Verve icon, provide one through `customCardTypeIcons` [#186](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/186).
-- After a Verve number is entered, the card number field accepts up to 19 digits until it is cleared, even if the number is changed to another card type. The default validator rejects numbers that are too long for their card type. Apps with their own `cardNumberValidator`, or none, should check the length themselves.
+**Upgrading from 4.x?** Follow the [5.0.0 migration guide](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/blob/master/doc/documentation.md#migration-guide-for-version-5xx).
+
+## Breaking changes
+
+* Needs Flutter 3.47 and Dart 3.13, which means Android 7.0 (API 24) and iOS 15 or newer. ([205](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/205), [206](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/206))
+* `CreditCardForm` now uses `material_ui`. Use its `MaterialApp`, `Scaffold` and `InputDecoration` with the form instead of the `flutter/material.dart` ones, or the form throws errors. Localized apps also need its localization delegates. ([205](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/205), [219](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/219))
+* `isCvvFocused` is removed from `CreditCardModel`. Flip the card with the new `onCvvFocusChange` of `CreditCardForm`. ([230](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/230))
+* `CardType.verve` is new. If you have a `switch` over `CardType` without a default case, add a case for it. ([210](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/210))
+
+## Behaviour changes to check
+
+* **Values you pass to the form:** `CreditCardForm` now shows new values of `cardNumber`, `expiryDate`, `cardHolderName` and `cvvCode` after its first build. Pass them back exactly as the form reports them. A masked or reformatted value replaces what the user typed. ([222](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/222))
+* **CVV focus:** `onCreditCardModelChange` is no longer called when only the focus changes. ([230](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/230))
+* **Card brand:** `onCreditCardWidgetChange` is called for the first brand and when the brand changes, instead of on every rebuild. ([229](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/229))
+* **Expiry month:** when a user types `5`, `onCreditCardModelChange` receives `05` instead of `5`. ([213](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/213))
+* **Verve cards:** numbers starting with 650002–650027 are no longer detected as Discover. There is no built-in Verve icon, so add one to `customCardTypeIcons`. ([210](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/210))
+* **Card number length:** after a Verve number is entered, the field accepts up to 19 digits until it is cleared. If you use your own `cardNumberValidator`, check the length there. ([210](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/210))
+* **JCB and Diners Club:** numbers starting with 35 or 36 are detected as `CardType.otherBrand` instead of American Express. ([214](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/214))
+* **Long card numbers:** a number that is too long for one line of `CreditCardWidget` shrinks to fit instead of wrapping. ([210](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/210))
+* **Widget tests:** card numbers with digits other than `0-9` now have an invisible character at each end (U+202D and U+202C). Use `find.textContaining` to find them. ([225](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/225))
+
+## Added
+
+* Verve cards with up to 19 digits. ([210](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/210), [#186](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/186))
+* Swift Package Manager (SPM) support on iOS. CocoaPods still works. ([197](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/197))
+* Wasm builds. ([208](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/208))
+
+## Fixed
+
+* **Android build:** it no longer fails because of an outdated `compileSdk`, which is now 36. ([206](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/206), [#193](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/193), [#200](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/200))
+* **Floating card:** it follows the device's tilt on iOS, and removing or disabling one card no longer stops the others. ([203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203))
+* **Expiry date:** dates like `5/30` and `05/2030` are read correctly when they are pasted, autofilled or passed as the initial `expiryDate`. ([213](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/213))
+* **Editing the expiry month:** deleting, typing or pasting digits in the month no longer mixes them up with the year. Deleting its second digit, or the whole month, clears the year. ([213](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/213), [226](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/226))
+* **Cursor:** it no longer jumps to the end when you edit the middle of the card number or the expiry month. ([224](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/224), [226](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/226))
+* **Clearing the form:** the old card data no longer comes back when you clear it in `onFormComplete`, or right after you remove the focus from the CVV field. ([230](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/230))
+* **Hidden fields:** the keyboard's Next action skips them, and the card flips back when the CVV field is hidden while it has focus. ([216](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/216), [221](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/221))
+* **Callbacks:** the form always calls the latest `onCreditCardModelChange`, and calling `setState` in `onCreditCardWidgetChange` no longer throws an error. ([217](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/217), [229](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/229))
+* **Masked and hyphenated card numbers:** `**** 4242` and `4111-1111-1111-1111` no longer throw an error in `CreditCardWidget`. ([215](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/215), [#135](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/135))
+* **Obscured card numbers:** no star is missing in numbers without spaces, and digits of other scripts, like Arabic, are obscured too. ([218](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/218), [225](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/225))
+* **Right-to-left apps:** the groups of the card number are shown in the correct order. ([225](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/225))
+* The text controllers of `CreditCardForm` are disposed. ([223](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/223))
+
+## Dependencies
+
+* `material_ui` 1.x is new. ([205](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/205))
+* The Android plugin uses built-in Kotlin. ([206](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/206), [#199](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/199))
 
 # [4.1.0](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/tree/4.1.0)
 

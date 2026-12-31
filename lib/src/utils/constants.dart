@@ -23,6 +23,10 @@ class AppConstants {
   /// Matches every character that is not a digit.
   static final RegExp nonDigitRegex = RegExp('[^0-9]');
 
+  /// Matches a digit of any script, like Arabic or full-width digits, so that
+  /// all of them can be obscured.
+  static final RegExp anyDigitRegex = RegExp(r'\p{Nd}', unicode: true);
+
   /// Matches the spaces and hyphens between the digits of a card number.
   static final RegExp cardSeparatorRegex = RegExp(r'[\s-]');
 

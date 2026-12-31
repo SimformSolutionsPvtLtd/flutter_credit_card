@@ -26,6 +26,13 @@ void main() {
     ('411111111', '4111 * 1111', '***** 1111'),
     ('41111111', '41111111', '**** 1111'),
     ('4111', '4111', '4111'),
+    // Arabic-Indic, Persian, Devanagari and full-width digits.
+    ('٤١١١ ٢٢٢٢ ٣٣٣٣ ٤٤٤٤', '٤١١١ **** **** ٤٤٤٤', '**** **** **** ٤٤٤٤'),
+    ('۴۱۱۱۲۲۲۲۳۳۳۳۴۴۴۴', '۴۱۱۱ ******** ۴۴۴۴', '************ ۴۴۴۴'),
+    ('४१११ २२२२ ३३३३ ४४४४', '४१११ **** **** ४४४४', '**** **** **** ४४४४'),
+    ('４１１１-２２２２-３３３３-４４４４', '４１１１ ****-**** ４４４４', '****-****-**** ４４４４'),
+    // Adlam digits, which take two UTF-16 code units each.
+    ('𞥔𞥑𞥑𞥑𞥒𞥒𞥒𞥒𞥓𞥓𞥓𞥓', '𞥔𞥑𞥑𞥑 **** 𞥓𞥓𞥓𞥓', '******** 𞥓𞥓𞥓𞥓'),
   ];
 
   for (final (String number, String middle, String initial) in numbers) {
@@ -53,5 +60,26 @@ void main() {
         expect(find.text(obscureInitial ? initial : middle), findsOneWidget);
       });
     }
+  }
+
+  for (final String cvv in <String>['123', '١٢٣', '１２３']) {
+    testWidgets('obscures the CVV "$cvv"', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CreditCardWidget(
+              cardNumber: '',
+              expiryDate: '',
+              cardHolderName: '',
+              cvvCode: cvv,
+              showBackView: true,
+              onCreditCardWidgetChange: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(find.text('***'), findsOneWidget);
+      expect(find.text(cvv), findsNothing);
+    });
   }
 }

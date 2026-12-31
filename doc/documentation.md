@@ -307,7 +307,8 @@ CreditCardWidget(
   cvvCode: cvvCode,               // Required: CVV code string
   showBackView: isCvvFocused,     // Required: Show back view when CVV is in focus
   onCreditCardWidgetChange: (CreditCardBrand brand) {
-    // Callback triggered when credit card brand changes
+    // Called for the first brand and when the brand changes. You can call
+    // setState here.
   },
 ),
 ```

@@ -106,7 +106,9 @@ class CreditCardWidget extends StatefulWidget {
   /// to hide the content. Defaults to true.
   final bool obscureCardCvv;
 
-  /// Provides a callback any time there is a change in credit card brand.
+  /// Provides a callback any time there is a change in credit card brand, and
+  /// once for the first brand. It is called after the frame, so it can call
+  /// `setState`.
   final CCBrandChangeCallback onCreditCardWidgetChange;
 
   /// Enable/disable card holder name. Defaults to false.
@@ -189,6 +191,11 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
   bool isGestureUpdate = false;
   bool isAmex = false;
 
+  /// The brand last given to [CreditCardWidget.onCreditCardWidgetChange].
+  CardType? _reportedCardType;
+
+  CardType get _cardType => widget.cardType ?? detectCCType(widget.cardNumber);
+
   late FloatingShadowConfig? floatingShadowConfig =
       widget.enableFloatingCard && widget.floatingConfig.isShadowEnabled
       ? widget.floatingConfig.shadowConfig
@@ -237,6 +244,7 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
     _handleFloatingAnimationSetup();
     _gradientSetup();
     _updateRotations(false);
+    _reportCardBrand();
   }
 
   @override
@@ -260,6 +268,7 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
           : null;
       _handleFloatingAnimationSetup();
     }
+    _reportCardBrand();
     super.didUpdateWidget(oldWidget);
   }
 
@@ -293,11 +302,6 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
     } else {
       _toggleSide(flipFromRight: false, showBackSide: widget.showBackView);
     }
-
-    final CreditCardBrand cardBrand = CreditCardBrand(
-      widget.cardType ?? detectCCType(widget.cardNumber),
-    );
-    widget.onCreditCardWidgetChange(cardBrand);
 
     return Stack(
       children: <Widget>[
@@ -347,6 +351,22 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
     frontCardFloatStream.close();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// Reports the brand if it changed. This waits until the build is done, so
+  /// that the callback can call `setState`.
+  void _reportCardBrand() {
+    final CardType cardType = _cardType;
+    if (cardType == _reportedCardType) {
+      return;
+    }
+
+    _reportedCardType = cardType;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onCreditCardWidgetChange(CreditCardBrand(cardType));
+      }
+    });
   }
 
   void _gradientSetup() {
@@ -778,7 +798,7 @@ class _CreditCardWidgetState extends State<CreditCardWidget>
   }
 
   Widget _getCardTypeIcon() {
-    final CardType ccType = widget.cardType ?? detectCCType(widget.cardNumber);
+    final CardType ccType = _cardType;
     isAmex = ccType == CardType.americanExpress;
     return getCardTypeImage(
       cardType: ccType,

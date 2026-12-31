@@ -20,6 +20,8 @@
 - Fixed removing or disabling a card stopping the tilt effect of the other floating cards [#203](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/pull/203).
 - Fixed `CreditCardWidget` throwing a `FormatException` for masked or hyphenated card numbers, like `**** 4242` or `4111-1111-1111-1111`, when `cardType` is not set [#135](https://github.com/SimformSolutionsPvtLtd/flutter_credit_card/issues/135).
 - Fixed a missing star when `CreditCardWidget` obscures a card number without spaces.
+- Fixed `CreditCardWidget` not obscuring card numbers and CVVs with digits of other scripts, like Arabic or full-width digits.
+- Fixed `CreditCardWidget` showing the groups of the card number in reverse order for Arabic digits, and for all digits in right-to-left apps. For card numbers with digits other than `0-9`, the shown text now starts with U+202D and ends with U+202C, so widget tests that look for the exact number with `find.text` must include them or use `find.textContaining`.
 - Fixed the card staying flipped to the back when the CVV field of `CreditCardForm` is hidden while it has focus.
 - Fixed `CreditCardForm` ignoring new values of `cardNumber`, `expiryDate`, `cardHolderName` and `cvvCode` after its first build, like when they are cleared.
 - Fixed `CreditCardForm` not disposing its text controllers.
